@@ -21,6 +21,8 @@
         .setting-card { background: white; border-radius: 16px; border: 1px solid #e5e7eb; padding: 16px; }
         .slot-symbol-row { background: white; border-radius: 12px; border: 1px solid #e5e7eb; padding: 10px 12px; margin-bottom: 6px; }
         .slot-symbol-row img { width: 50px; height: 50px; object-fit: contain; background: #f9fafb; border-radius: 8px; }
+        .mouse-row { background: #f9fafb; border-radius: 12px; border: 1px solid #e5e7eb; padding: 10px 12px; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .mouse-row .field-input { width: 100px; }
     </style>
 </head>
 <body class="min-h-screen p-4 md:p-8">
@@ -55,13 +57,18 @@
                 <div class="setting-card">
                     <label class="field-label">開放遊戲模式</label>
                     <select id="gameModeSelect" class="field-input">
-                        <option value="both">🟡🎰🎱 三個全開</option>
+                        <option value="both">🟡🎰🎱🎳 四個全開</option>
                         <option value="gacha">🟡 僅扭蛋機</option>
                         <option value="slot">🎰 僅拉霸機</option>
                         <option value="pachinko">🎱 僅彈珠台</option>
+                        <option value="bowling">🎳 僅保齡球</option>
                         <option value="gacha_slot">🟡🎰 扭蛋機 + 拉霸機</option>
                         <option value="gacha_pachinko">🟡🎱 扭蛋機 + 彈珠台</option>
                         <option value="slot_pachinko">🎰🎱 拉霸機 + 彈珠台</option>
+                        <option value="gacha_bowling">🟡🎳 扭蛋機 + 保齡球</option>
+                        <option value="gacha_slot_bowling">🟡🎰🎳 扭蛋機 + 拉霸機 + 保齡球</option>
+                        <option value="gacha_pachinko_bowling">🟡🎱🎳 扭蛋機 + 彈珠台 + 保齡球</option>
+                        <option value="slot_pachinko_bowling">🎰🎱🎳 拉霸機 + 彈珠台 + 保齡球</option>
                     </select>
                 </div>
                 <div class="setting-card">
@@ -104,6 +111,71 @@
                     <button id="saveHamsterBtn" type="button" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-6 py-2 rounded-xl">💾 儲存倉鼠設定</button>
                 </div>
                 <p id="hamsterCurrentInfo" class="text-[11px] text-gray-400 mt-2"></p>
+            </div>
+
+            <!-- 🎳 保齡球設定 -->
+            <div class="setting-card mt-4">
+                <label class="field-label mb-2">🎳 保齡球設定</label>
+                <p class="text-[11px] text-gray-500 mb-3">設定保齡球的局數、目標分數、球瓶數量，並上傳球／瓶／鼠的圖片。玩家端可無限次遊玩。</p>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    <div>
+                        <label class="field-label">目標分數</label>
+                        <input type="number" id="bowlingTargetScore" class="field-input text-center" min="1" value="50">
+                    </div>
+                    <div>
+                        <label class="field-label">局數</label>
+                        <input type="number" id="bowlingMaxFrames" class="field-input text-center" min="1" max="10" value="4">
+                    </div>
+                    <div>
+                        <label class="field-label">每局球數</label>
+                        <input type="number" id="bowlingBallsPerFrame" class="field-input text-center" min="1" max="3" value="2">
+                    </div>
+                    <div>
+                        <label class="field-label">球瓶數量（1~10）</label>
+                        <input type="number" id="bowlingPinCount" class="field-input text-center" min="1" max="10" value="10">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                    <div>
+                        <label class="field-label">🎱 球圖片</label>
+                        <div class="flex gap-2 items-center">
+                            <input type="text" id="bowlingBallImageUrl" class="field-input flex-grow" placeholder="留空＝預設藍球">
+                            <button id="uploadBowlingBallImageBtn" type="button" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 py-2 rounded-lg flex-shrink-0">📤</button>
+                            <input type="file" accept="image/*" id="bowlingBallImageFileInput" style="display:none">
+                            <img id="bowlingBallImagePreview" src="" alt="" style="width:36px;height:36px;object-fit:contain;background:#f9fafb;border-radius:8px;display:none;flex-shrink:0;">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label">🎳 球瓶圖片</label>
+                        <div class="flex gap-2 items-center">
+                            <input type="text" id="bowlingPinImageUrl" class="field-input flex-grow" placeholder="留空＝預設白瓶">
+                            <button id="uploadBowlingPinImageBtn" type="button" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 py-2 rounded-lg flex-shrink-0">📤</button>
+                            <input type="file" accept="image/*" id="bowlingPinImageFileInput" style="display:none">
+                            <img id="bowlingPinImagePreview" src="" alt="" style="width:36px;height:36px;object-fit:contain;background:#f9fafb;border-radius:8px;display:none;flex-shrink:0;">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label">🐭 呆呆鼠圖片</label>
+                        <div class="flex gap-2 items-center">
+                            <input type="text" id="bowlingMouseImageUrl" class="field-input flex-grow" placeholder="留空＝預設鼠繪圖">
+                            <button id="uploadBowlingMouseImageBtn" type="button" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 py-2 rounded-lg flex-shrink-0">📤</button>
+                            <input type="file" accept="image/*" id="bowlingMouseImageFileInput" style="display:none">
+                            <img id="bowlingMouseImagePreview" src="" alt="" style="width:36px;height:36px;object-fit:contain;background:#f9fafb;border-radius:8px;display:none;flex-shrink:0;">
+                        </div>
+                    </div>
+                </div>
+
+                <label class="field-label mb-2">🐭 呆呆鼠障礙物（左右橫向奔跑）</label>
+                <p class="text-[11px] text-gray-500 mb-2">每隻鼠在球道上左右來回跑動，球撞到會被彈開。<b>Y 位置</b> 是球道高度百分比（0 = 頂端，1 = 底端）。</p>
+                <div id="mouseList" class="mb-3"></div>
+                <div class="flex gap-2 mb-4">
+                    <button id="addMouseBtn" type="button" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-lg">＋ 新增呆呆鼠</button>
+                </div>
+
+                <button id="saveBowlingBtn" type="button" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-6 py-2 rounded-xl">💾 儲存保齡球設定</button>
+                <p id="bowlingCurrentInfo" class="text-[11px] text-gray-400 mt-2"></p>
             </div>
 
             <div class="flex gap-2 mt-4">
@@ -225,7 +297,7 @@
         <!-- 👑 抽獎紀錄 -->
         <section class="bg-white/70 rounded-3xl border border-white shadow p-5 md:p-6">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="font-black text-slate-700">👑 抽獎紀錄（扭蛋機 + 拉霸機 + 彈珠台）</h2>
+                <h2 class="font-black text-slate-700">👑 抽獎紀錄（扭蛋機 + 拉霸機 + 彈珠台 + 保齡球）</h2>
                 <button id="exportCSVBtn" class="bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all">⬇ 匯出 CSV</button>
             </div>
             <p class="text-xs text-gray-500 mb-3">勾選「顯示」欄位的紀錄才會出現在玩家首頁的「幸運中獎者」；全部取消勾選則回復為顯示全部。</p>
@@ -323,13 +395,26 @@
         let currentHamsterPrizeId = "";
         let currentHamsterImageUrl = "";
 
-        // ---------- 通用輔助 ----------
+        let currentBowling = {
+            targetScore: 50,
+            maxFrames: 4,
+            ballsPerFrame: 2,
+            pinCount: 10,
+            ballImageUrl: "",
+            pinImageUrl: "",
+            mouseImageUrl: "",
+            mice: [
+                { y: 0.62, speed: 1.0, direction: 1 },
+                { y: 0.45, speed: 1.2, direction: -1 }
+            ]
+        };
+        let bowlingMiceBuffer = [];
+
         function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
         function escapeAttr(str) { return escapeHtml(str).replace(/"/g, "&quot;"); }
         function csvEscape(value) { const s = String(value ?? ""); if (s.includes(",") || s.includes('"') || s.includes("\n")) return '"' + s.replace(/"/g, '""') + '"'; return s; }
         async function sha256(message) { const buf = new TextEncoder().encode(message); const hash = await crypto.subtle.digest("SHA-256", buf); return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join(""); }
 
-        // ---------- Cloudinary ----------
         async function uploadFileToCloudinary(file) {
             const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
             const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
@@ -378,7 +463,6 @@
             ta.value = new Array(n).fill(lines[0]).join("\n"); editingPrizeIds.add(id);
         };
 
-        // ---------- 登入/登出 ----------
         function tryAdminLogin() {
             const email = document.getElementById("adminEmailInput").value.trim();
             const pass = document.getElementById("adminPassInput").value;
@@ -440,6 +524,24 @@
                 renderHamsterSelect();
             });
 
+            onValue(ref(db, "settings/bowling"), (snap) => {
+                const data = snap.val() || {};
+                currentBowling = {
+                    targetScore: Number(data.targetScore) || 50,
+                    maxFrames: Number(data.maxFrames) || 4,
+                    ballsPerFrame: Number(data.ballsPerFrame) || 2,
+                    pinCount: Number(data.pinCount) || 10,
+                    ballImageUrl: data.ballImageUrl || "",
+                    pinImageUrl: data.pinImageUrl || "",
+                    mouseImageUrl: data.mouseImageUrl || "",
+                    mice: Array.isArray(data.mice) ? data.mice.slice() : [
+                        { y: 0.62, speed: 1.0, direction: 1 },
+                        { y: 0.45, speed: 1.2, direction: -1 }
+                    ]
+                };
+                renderBowlingSettings();
+            });
+
             onValue(ref(db, "settings/sounds"), (snap) => {
                 const data = snap.val() || {};
                 document.getElementById("soundCrankUrl").value = data.crank || "";
@@ -480,7 +582,6 @@
             onValue(ref(db, "disabledPlayers"), (snapshot) => { disabledPlayers = snapshot.val() || {}; renderPlayerPermList(); });
         }
 
-        // ---------- 儲存遊戲設定 ----------
         document.getElementById("saveGameSettingsBtn").addEventListener("click", async () => {
             const gameMode = document.getElementById("gameModeSelect").value;
             const maxDraws = parseInt(document.getElementById("maxDrawsInput").value) || 1;
@@ -493,7 +594,6 @@
             } catch(e) { alert("❌ 儲存失敗：" + e.message); }
         });
 
-        // ---------- 彈珠台獎池格子配置 ----------
         let binLayout = [];
 
         function renderBinLayoutEditor() {
@@ -574,6 +674,97 @@
             }
         }
 
+        // ---------- 保齡球設定 ----------
+        function renderBowlingSettings() {
+            const ts = document.getElementById("bowlingTargetScore");
+            const mf = document.getElementById("bowlingMaxFrames");
+            const bp = document.getElementById("bowlingBallsPerFrame");
+            const pc = document.getElementById("bowlingPinCount");
+            if (ts) ts.value = currentBowling.targetScore;
+            if (mf) mf.value = currentBowling.maxFrames;
+            if (bp) bp.value = currentBowling.ballsPerFrame;
+            if (pc) pc.value = currentBowling.pinCount;
+
+            const bbi = document.getElementById("bowlingBallImageUrl");
+            const pii = document.getElementById("bowlingPinImageUrl");
+            const mii = document.getElementById("bowlingMouseImageUrl");
+            if (bbi && document.activeElement !== bbi) bbi.value = currentBowling.ballImageUrl || "";
+            if (pii && document.activeElement !== pii) pii.value = currentBowling.pinImageUrl || "";
+            if (mii && document.activeElement !== mii) mii.value = currentBowling.mouseImageUrl || "";
+
+            updateBowlingImagePreview("bowlingBallImagePreview", currentBowling.ballImageUrl);
+            updateBowlingImagePreview("bowlingPinImagePreview", currentBowling.pinImageUrl);
+            updateBowlingImagePreview("bowlingMouseImagePreview", currentBowling.mouseImageUrl);
+
+            bowlingMiceBuffer = Array.isArray(currentBowling.mice) ? currentBowling.mice.map(m => ({ ...m })) : [];
+            renderBowlingMiceEditor();
+
+            const info = document.getElementById("bowlingCurrentInfo");
+            if (info) info.innerText = `目前設定：${currentBowling.maxFrames} 局，每局 ${currentBowling.ballsPerFrame} 球，${currentBowling.pinCount} 瓶，目標 ${currentBowling.targetScore} 分，${bowlingMiceBuffer.length} 隻呆呆鼠`;
+        }
+
+        function updateBowlingImagePreview(id, url) {
+            const img = document.getElementById(id);
+            if (!img) return;
+            if (url) {
+                img.src = url;
+                img.style.display = "block";
+            } else {
+                img.src = "";
+                img.style.display = "none";
+            }
+        }
+
+        function renderBowlingMiceEditor() {
+            const c = document.getElementById("mouseList");
+            if (!c) return;
+            if (bowlingMiceBuffer.length === 0) {
+                c.innerHTML = '<p class="text-xs text-gray-400 text-center py-2">沒有呆呆鼠（球道不會有干擾）</p>';
+                return;
+            }
+            c.innerHTML = bowlingMiceBuffer.map((m, i) => `
+                <div class="mouse-row" data-mouse-index="${i}">
+                    <span class="text-xs font-bold text-gray-500 flex-shrink-0">第 ${i + 1} 隻</span>
+                    <label class="text-xs text-gray-500">Y 位置</label>
+                    <input type="number" step="0.05" min="0" max="1" class="field-input mouse-y" value="${Number(m.y || 0.5).toFixed(2)}">
+                    <label class="text-xs text-gray-500">速度</label>
+                    <input type="number" step="0.1" min="0.1" max="5" class="field-input mouse-speed" value="${Number(m.speed || 1.0).toFixed(1)}">
+                    <label class="text-xs text-gray-500">方向</label>
+                    <select class="field-input mouse-direction" style="width:90px;">
+                        <option value="1" ${m.direction === 1 ? 'selected' : ''}>→ 向右</option>
+                        <option value="-1" ${m.direction === -1 ? 'selected' : ''}>← 向左</option>
+                    </select>
+                    <button type="button" class="delete-mouse bg-rose-100 text-rose-600 text-xs font-bold px-3 py-1 rounded-lg" data-index="${i}">刪除</button>
+                </div>
+            `).join("");
+
+            c.querySelectorAll(".mouse-row").forEach(row => {
+                const idx = parseInt(row.dataset.mouseIndex);
+                row.querySelector(".mouse-y").addEventListener("change", e => {
+                    let v = parseFloat(e.target.value);
+                    if (isNaN(v)) v = 0.5;
+                    v = Math.max(0, Math.min(1, v));
+                    bowlingMiceBuffer[idx].y = v;
+                });
+                row.querySelector(".mouse-speed").addEventListener("change", e => {
+                    let v = parseFloat(e.target.value);
+                    if (isNaN(v) || v <= 0) v = 1.0;
+                    bowlingMiceBuffer[idx].speed = v;
+                });
+                row.querySelector(".mouse-direction").addEventListener("change", e => {
+                    bowlingMiceBuffer[idx].direction = parseInt(e.target.value) || 1;
+                });
+            });
+
+            c.querySelectorAll(".delete-mouse").forEach(btn => {
+                btn.addEventListener("click", e => {
+                    const idx = parseInt(e.target.dataset.index);
+                    bowlingMiceBuffer.splice(idx, 1);
+                    renderBowlingMiceEditor();
+                });
+            });
+        }
+
         document.getElementById("applyBinCountBtn").addEventListener("click", () => {
             renderBinLayoutEditor();
         });
@@ -623,6 +814,65 @@
                 alert("✅ 已儲存格子配置");
             } catch (e) { alert("❌ 儲存失敗：" + e.message); }
         });
+
+        document.getElementById("addMouseBtn").addEventListener("click", () => {
+            bowlingMiceBuffer.push({ y: 0.5, speed: 1.0, direction: 1 });
+            renderBowlingMiceEditor();
+        });
+
+        document.getElementById("saveBowlingBtn").addEventListener("click", async () => {
+            const targetScore = parseInt(document.getElementById("bowlingTargetScore").value) || 50;
+            const maxFrames = parseInt(document.getElementById("bowlingMaxFrames").value) || 4;
+            const ballsPerFrame = parseInt(document.getElementById("bowlingBallsPerFrame").value) || 2;
+            const pinCount = parseInt(document.getElementById("bowlingPinCount").value) || 10;
+            const ballImageUrl = document.getElementById("bowlingBallImageUrl").value.trim();
+            const pinImageUrl = document.getElementById("bowlingPinImageUrl").value.trim();
+            const mouseImageUrl = document.getElementById("bowlingMouseImageUrl").value.trim();
+            try {
+                await set(ref(db, "settings/bowling"), {
+                    targetScore,
+                    maxFrames,
+                    ballsPerFrame,
+                    pinCount: Math.max(1, Math.min(10, pinCount)),
+                    ballImageUrl,
+                    pinImageUrl,
+                    mouseImageUrl,
+                    mice: bowlingMiceBuffer
+                });
+                alert("✅ 保齡球設定已儲存");
+            } catch (e) { alert("❌ 儲存失敗：" + e.message); }
+        });
+
+        function handleBowlingImageUpload(inputEl, urlInputId, previewId) {
+            const file = inputEl.files?.[0];
+            if (!file) return;
+            const urlInput = document.getElementById(urlInputId);
+            const original = urlInput.value;
+            urlInput.value = "⏳ 上傳中…";
+            urlInput.disabled = true;
+            uploadFileToCloudinary(file).then(url => {
+                urlInput.value = url;
+                updateBowlingImagePreview(previewId, url);
+            }).catch(err => {
+                alert("❌ 上傳失敗：" + err.message);
+                urlInput.value = original;
+            }).finally(() => {
+                urlInput.disabled = false;
+                inputEl.value = "";
+            });
+        }
+
+        document.getElementById("uploadBowlingBallImageBtn").addEventListener("click", () => document.getElementById("bowlingBallImageFileInput").click());
+        document.getElementById("uploadBowlingPinImageBtn").addEventListener("click", () => document.getElementById("bowlingPinImageFileInput").click());
+        document.getElementById("uploadBowlingMouseImageBtn").addEventListener("click", () => document.getElementById("bowlingMouseImageFileInput").click());
+
+        document.getElementById("bowlingBallImageFileInput").addEventListener("change", (e) => handleBowlingImageUpload(e.target, "bowlingBallImageUrl", "bowlingBallImagePreview"));
+        document.getElementById("bowlingPinImageFileInput").addEventListener("change", (e) => handleBowlingImageUpload(e.target, "bowlingPinImageUrl", "bowlingPinImagePreview"));
+        document.getElementById("bowlingMouseImageFileInput").addEventListener("change", (e) => handleBowlingImageUpload(e.target, "bowlingMouseImageUrl", "bowlingMouseImagePreview"));
+
+        document.getElementById("bowlingBallImageUrl").addEventListener("input", () => updateBowlingImagePreview("bowlingBallImagePreview", document.getElementById("bowlingBallImageUrl").value.trim()));
+        document.getElementById("bowlingPinImageUrl").addEventListener("input", () => updateBowlingImagePreview("bowlingPinImagePreview", document.getElementById("bowlingPinImageUrl").value.trim()));
+        document.getElementById("bowlingMouseImageUrl").addEventListener("input", () => updateBowlingImagePreview("bowlingMouseImagePreview", document.getElementById("bowlingMouseImageUrl").value.trim()));
 
         // ---------- 音效上傳與儲存 ----------
         async function uploadSoundFile(inputElement, urlInputElement) {
@@ -693,7 +943,6 @@
             }
         });
 
-        // ---------- 渲染玩家抽獎權限與次數設定 ----------
         function renderPlayerPermList() {
             const container = document.getElementById("playerPermList");
             container.innerHTML = allPlayerNames.map(name => {
@@ -750,7 +999,6 @@
             });
         }
 
-        // ---------- 點數記錄 ----------
         function renderPendingPoints() {
             const c = document.getElementById("pendingPointsList");
             const allIds = Object.keys(pendingPoints);
@@ -801,7 +1049,6 @@
             await remove(ref(db, `pendingPoints/${id}`)); alert("✅ 已刪除");
         }
 
-        // ---------- 兌換記錄 ----------
         function renderRedeemRequests() {
             const c = document.getElementById("redeemRequestsList");
             const allIds = Object.keys(redeemRequests);
@@ -852,7 +1099,6 @@
         async function rejectRedeem(id) { if (!confirm("拒絕兌換？")) return; await update(ref(db, `redeemRequests/${id}`), { status:"rejected", processedAt:Date.now() }); alert("已拒絕"); }
         async function deleteRedeemRecord(id) { if (!confirm("刪除這筆兌換記錄？")) return; await remove(ref(db, `redeemRequests/${id}`)); alert("✅ 已刪除"); }
 
-        // ---------- 扭蛋獎品管理 ----------
         function buildPrizeCardHtml(id) {
             const p = currentPrizes[id]; const codesObj = currentPrizeCodes[id];
             const ticketCodesText = codesObj ? Object.keys(codesObj).sort((a,b)=>Number(a)-Number(b)).map(k=>codesObj[k]).join("\n") : "";
@@ -1163,6 +1409,7 @@
                     if (rec.type === 'slot') typeLabel = '拉霸';
                     else if (rec.type === 'pachinko') typeLabel = '彈珠台';
                     else if (rec.type === 'pachinko-hamster') typeLabel = '🐹 倉鼠';
+                    else if (rec.type === 'bowling-bonus') typeLabel = '🎳 保齡球';
                     allRows.push({
                         user: name,
                         type: typeLabel,
@@ -1219,6 +1466,7 @@
                 if (r.type === '拉霸') typeBadge = 'bg-purple-100 text-purple-700';
                 else if (r.type === '彈珠台') typeBadge = 'bg-blue-100 text-blue-700';
                 else if (r.type === '🐹 倉鼠') typeBadge = 'bg-amber-100 text-amber-700';
+                else if (r.type === '🎳 保齡球') typeBadge = 'bg-orange-100 text-orange-700';
                 const deleteBtn = r.source === 'playedUsers'
                     ? `<button class="delete-winner text-rose-400 text-xs font-bold" data-source="playedUsers" data-player="${escapeAttr(r.playerName)}">刪除玩家全部紀錄</button>`
                     : `<button class="delete-winner text-rose-400 text-xs font-bold" data-source="drawRecords" data-player="${escapeAttr(r.playerName)}" data-key="${escapeAttr(r.recordKey)}">刪除此筆</button>`;
@@ -1289,6 +1537,7 @@
                             if (rec.type === 'slot') typeLabel = '拉霸';
                             else if (rec.type === 'pachinko') typeLabel = '彈珠台';
                             else if (rec.type === 'pachinko-hamster') typeLabel = '🐹 倉鼠';
+                            else if (rec.type === 'bowling-bonus') typeLabel = '🎳 保齡球';
                             rows.push({
                                 user: name,
                                 type: typeLabel,
@@ -1454,7 +1703,9 @@
                     const updates = {};
                     if (val) updates.hamsterPrizeId = val;
                     if (imgUrl) updates.hamsterImageUrl = imgUrl;
-                    await update(ref(db, "settings/pachinko"), updates);
+                    if (Object.keys(updates).length > 0) {
+                        await update(ref(db, "settings/pachinko"), updates);
+                    }
                     if (!val) await remove(ref(db, "settings/pachinko/hamsterPrizeId"));
                     if (!imgUrl) await remove(ref(db, "settings/pachinko/hamsterImageUrl"));
                     alert("✅ 倉鼠設定已儲存");
