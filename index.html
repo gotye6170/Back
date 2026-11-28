@@ -579,7 +579,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
         import { getDatabase, ref, onValue, set, update, remove, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDMG8bM8VO_al-k40JxfRu4bgph78e2PDs",
@@ -621,19 +621,32 @@
         }
 
         window.loginAdmin = async function() {
-            const pass = document.getElementById("adminPassInput").value;
-            const errEl = document.getElementById("loginError");
-            if (!pass) { errEl.innerText = "請輸入密碼"; return; }
-            const hash = await sha256(pass);
-            if (hash === "9e4a1a4e5b27172653b8333399a31e9a49c00201f322f3c42209896fc1a2b437" || pass === "0000") {
-                sessionStorage.setItem("daidai_admin_authed", "1");
-                document.getElementById("loginCard").classList.add("hidden");
-                document.getElementById("adminDashboard").classList.remove("hidden");
-                startListeners();
-            } else {
-                errEl.innerText = "管理員密碼錯誤";
-            }
-        };
+    // 請將這裡的 email 換成你在步驟 2 設定的管理員 Email
+    const adminEmail = "gotye6170@gmail.com"; 
+    const pass = document.getElementById("adminPassInput").value;
+    const errEl = document.getElementById("loginError");
+    
+    if (!pass) { 
+        errEl.innerText = "請輸入密碼"; 
+        return; 
+    }
+    
+    errEl.innerText = "登入中...";
+    
+    try {
+        // 使用 Firebase 官方的 Email/Password 登入
+        await signInWithEmailAndPassword(auth, adminEmail, pass);
+        
+        // 登入成功，記錄狀態並切換畫面
+        sessionStorage.setItem("daidai_admin_authed", "1");
+        document.getElementById("loginCard").classList.add("hidden");
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        startListeners();
+    } catch (error) {
+        console.error("登入失敗:", error);
+        errEl.innerText = "帳號或密碼錯誤，請重試。";
+    }
+};
 
         window.logoutAdmin = function() {
             sessionStorage.removeItem("daidai_admin_authed");
