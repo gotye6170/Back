@@ -133,7 +133,7 @@
                     </div>
                     <div>
                         <label class="field-label">球瓶數量（1~10）</label>
-                        <input type="number" id="bowlingPinCount" class="field-input text-center" min="1" max="10" value="10">
+                        <input type="number" id="bowlingPinCount" class="field-input text-center" min="1" max="100" value="10">
                     </div>
                 </div>
 
@@ -833,7 +833,7 @@
                     targetScore,
                     maxFrames,
                     ballsPerFrame,
-                    pinCount: Math.max(1, Math.min(10, pinCount)),
+                    pinCount: Math.max(1, Math.min(100, pinCount)),
                     ballImageUrl,
                     pinImageUrl,
                     mouseImageUrl,
