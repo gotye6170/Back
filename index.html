@@ -617,6 +617,7 @@
         let playedUsersData = {};
         let disabledPlayersData = {};
         let drawLimitsData = {};
+        let bowlingLimitsData = {};
         let slotSymbolsData = {};
         let pachinkoBinsDraft = [];
         let bowlingMiceDraft = [];
@@ -738,6 +739,11 @@ onValue(ref(db, "groupSettings"), (snap) => {
                 drawLimitsData = snap.val() || {};
                 renderPlayerTable();
             });
+
+            onValue(ref(db, "bowlingLimits"), (snap) => {
+    bowlingLimitsData = snap.val() || {};
+    renderPlayerTable();
+});
 
             onValue(ref(db, "slotSettings"), (snap) => {
                 const s = snap.val() || {};
@@ -1098,25 +1104,30 @@ window.seedDefaultGroups = async function() {
     if (!tbody) return;
     const dynamicNames = getDynamicAllPlayerNames();
     if (!dynamicNames.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-6">请先到「🏷️ 群组与名单管理」新增群组与成员</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-6">請先到「🏷️ 群組與名單管理」新增群組與成員</td></tr>';
         return;
     }
     tbody.innerHTML = dynamicNames.map(name => {
         const grp = Object.entries(groupSettingsData).find(([, g]) => Array.isArray(g.members) && g.members.includes(name))?.[0] || "-";
         const drawn = Number(playedUsersData?.[name]?.drawCount) || 0;
         const customLimit = drawLimitsData?.[name] !== undefined && drawLimitsData?.[name] !== null ? drawLimitsData[name] : "";
+        const bowlingCustomLimit = bowlingLimitsData?.[name] !== undefined && bowlingLimitsData?.[name] !== null ? bowlingLimitsData[name] : "";
         const disabled = disabledPlayersData?.[name] === true;
         return `<tr>
             <td><span class="badge badge-purple">${grp}</span></td>
             <td class="font-bold">${name}</td>
             <td><span class="badge badge-blue">${drawn} 次</span></td>
-            <td><input type="number" min="0" id="limitInp_${name}" value="${customLimit}" placeholder="预设" class="input-box w-24 py-1 text-xs"></td>
+            <td class="space-y-1">
+                <input type="number" min="0" id="limitInp_${name}" value="${customLimit}" placeholder="抽獎上限" class="input-box w-full py-1 text-xs">
+                <input type="number" min="0" id="bowlLimitInp_${name}" value="${bowlingCustomLimit}" placeholder="保齡球上限" class="input-box w-full py-1 text-xs">
+            </td>
             <td>${disabled ? '<span class="badge badge-red">已停用</span>' : '<span class="badge badge-green">正常</span>'}</td>
-            <td class="space-x-1 whitespace-nowrap">
-                <button onclick="savePlayerLimit('${name}')" class="btn btn-primary text-xs">存上限</button>
-                <button onclick="resetPlayerDraws('${name}')" class="btn btn-warning text-xs">重设次数</button>
-                <button onclick="resetPlayerBowling('${name}')" class="btn btn-secondary text-xs">重设保龄球</button>
-                <button onclick="togglePlayerDisabled('${name}')" class="btn ${disabled ? 'btn-success' : 'btn-danger'} text-xs">${disabled ? '启用' : '停用'}</button>
+            <td class="space-y-1 whitespace-nowrap">
+                <button onclick="savePlayerLimit('${name}')" class="btn btn-primary text-xs w-full block">存抽獎上限</button>
+                <button onclick="savePlayerBowlingLimit('${name}')" class="btn btn-info text-xs w-full block" style="background:#0ea5e9;">存保齡球上限</button>
+                <button onclick="resetPlayerDraws('${name}')" class="btn btn-warning text-xs w-full block">重設抽獎</button>
+                <button onclick="resetPlayerBowling('${name}')" class="btn btn-secondary text-xs w-full block">重設保齡球</button>
+                <button onclick="togglePlayerDisabled('${name}')" class="btn ${disabled ? 'btn-success' : 'btn-danger'} text-xs w-full block">${disabled ? '啟用' : '停用'}</button>
             </td>
         </tr>`;
     }).join("");
@@ -1138,6 +1149,16 @@ window.seedDefaultGroups = async function() {
             alert(`✅ 已重設 ${name} 的已抽次數`);
         };
 
+        window.savePlayerBowlingLimit = async function(name) {
+    const raw = document.getElementById(`bowlLimitInp_${name}`).value.trim();
+    if (raw === "") {
+        await remove(ref(db, `bowlingLimits/${name}`));
+    } else {
+        await set(ref(db, `bowlingLimits/${name}`), Math.max(0, Number(raw) || 0));
+    }
+    alert(`✅ 已更新 ${name} 的保齡球遊玩上限`);
+};
+        
         window.resetPlayerBowling = async function(name) {
     if (!confirm(`确定要将 ${name} 的保龄球游玩次数重设为 0 吗？`)) return;
     await set(ref(db, `playedUsers/${name}/bowlingCount`), 0);
