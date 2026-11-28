@@ -1280,22 +1280,34 @@ window.seedDefaultGroups = async function() {
         };
 
         window.saveBowlingSettings = async function() {
-            const maxFrames = Math.max(1, Math.min(10, Number(document.getElementById("bowlingMaxFramesInput").value) || 4));
-            const pinCount = Math.max(1, Math.min(100, Number(document.getElementById("bowlingPinCountInput").value) || 10));
-            const targetScore = Math.max(1, Number(document.getElementById("bowlingTargetScoreInput").value) || 50);
-            await update(ref(db, "settings/bowling"), {
-                title: document.getElementById("bowlingTitleInput").value.trim() || "🎳 呆呆保齡球",
-                maxFrames,
-                ballsPerFrame: 1,
-                pinCount,
-                targetScore,
-                ballImageUrl: document.getElementById("bowlingBallImageInput").value.trim(),
-                pinImageUrl: document.getElementById("bowlingPinImageInput").value.trim(),
-                mouseImageUrl: document.getElementById("bowlingMouseImageInput").value.trim(),
-                mice: bowlingMiceDraft
-            });
-            alert("✅ 保齡球設定已儲存");
-        };
+    // 【核心修正】儲存前強制從 DOM 讀取最新數值，避免 onchange 未觸發導致資料未更新
+    const mouseCards = document.querySelectorAll("#bowlingMiceEditor .mouse-row-card");
+    mouseCards.forEach((card, idx) => {
+        if (bowlingMiceDraft[idx]) {
+            const inputs = card.querySelectorAll("input, select");
+            if (inputs[0]) bowlingMiceDraft[idx].y = Number(inputs[0].value) || 0.55;
+            if (inputs[1]) bowlingMiceDraft[idx].speed = Number(inputs[1].value) || 1.0;
+            if (inputs[2]) bowlingMiceDraft[idx].direction = Number(inputs[2].value) || 1;
+        }
+    });
+
+    const maxFrames = Math.max(1, Math.min(10, Number(document.getElementById("bowlingMaxFramesInput").value) || 4));
+    const pinCount = Math.max(1, Math.min(100, Number(document.getElementById("bowlingPinCountInput").value) || 10));
+    const targetScore = Math.max(1, Number(document.getElementById("bowlingTargetScoreInput").value) || 50);
+    
+    await update(ref(db, "settings/bowling"), {
+        title: document.getElementById("bowlingTitleInput").value.trim() || "🎳 呆呆保齡球",
+        maxFrames,
+        ballsPerFrame: 1,
+        pinCount,
+        targetScore,
+        ballImageUrl: document.getElementById("bowlingBallImageInput").value.trim(),
+        pinImageUrl: document.getElementById("bowlingPinImageInput").value.trim(),
+        mouseImageUrl: document.getElementById("bowlingMouseImageInput").value.trim(),
+        mice: bowlingMiceDraft
+    });
+    alert("✅ 保齡球設定已儲存");
+};
 
         function renderBowlingScoresTable() {
             const tbody = document.getElementById("bowlingScoresTableBody");
