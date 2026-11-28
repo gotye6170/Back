@@ -230,6 +230,27 @@
             <button onclick="openCloudinaryUpload('soundPegInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
         </div>
     </div>
+    <div>
+    <label class="block font-bold text-gray-600 mb-1">🎳 保齡球發球音效 URL</label>
+    <div class="flex gap-2">
+        <input type="text" id="soundBowlingLaunchInput" class="input-box flex-1" placeholder="https://.../launch.mp3">
+        <button onclick="openCloudinaryUpload('soundBowlingLaunchInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+    </div>
+</div>
+<div>
+    <label class="block font-bold text-gray-600 mb-1">🎳 球撞球瓶音效 URL</label>
+    <div class="flex gap-2">
+        <input type="text" id="soundBowlingHitInput" class="input-box flex-1" placeholder="https://.../hit.mp3">
+        <button onclick="openCloudinaryUpload('soundBowlingHitInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+    </div>
+</div>
+<div>
+    <label class="block font-bold text-gray-600 mb-1">🎳 球瓶互撞音效 URL</label>
+    <div class="flex gap-2">
+        <input type="text" id="soundBowlingPinHitInput" class="input-box flex-1" placeholder="https://.../pinhit.mp3">
+        <button onclick="openCloudinaryUpload('soundBowlingPinHitInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+    </div>
+</div>
     <button onclick="saveSoundSettings()" class="btn btn-success w-full mt-2">💾 儲存音效設定</button>
 </div>
                 </div>
@@ -766,14 +787,17 @@ window.openCloudinaryUpload = function(targetInputId) {
 });
 
             onValue(ref(db, "settings/sounds"), (snap) => {
-                const s = snap.val() || {};
-                const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ""; };
-                setVal("soundCrankInput", s.crank);
-                setVal("soundWinInput", s.win);
-                setVal("soundSlotInput", s.slot);
-                setVal("soundPachinkoInput", s.pachinko);
-                setVal("soundPegInput", s.peg);
-            });
+    const s = snap.val() || {};
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ""; };
+    setVal("soundCrankInput", s.crank);
+    setVal("soundWinInput", s.win);
+    setVal("soundSlotInput", s.slot);
+    setVal("soundPachinkoInput", s.pachinko);
+    setVal("soundPegInput", s.peg);
+    setVal("soundBowlingLaunchInput", s.bowlingLaunch);
+    setVal("soundBowlingHitInput", s.bowlingHit);
+    setVal("soundBowlingPinHitInput", s.bowlingPinHit);
+});
 
 onValue(ref(db, "groupSettings"), (snap) => {
     groupSettingsData = snap.val() || {};
@@ -902,15 +926,18 @@ onValue(ref(db, "groupSettings"), (snap) => {
 };
 
         window.saveSoundSettings = async function() {
-            await set(ref(db, "settings/sounds"), {
-                crank: document.getElementById("soundCrankInput").value.trim(),
-                win: document.getElementById("soundWinInput").value.trim(),
-                slot: document.getElementById("soundSlotInput").value.trim(),
-                pachinko: document.getElementById("soundPachinkoInput").value.trim(),
-                peg: document.getElementById("soundPegInput").value.trim()
-            });
-            alert("✅ 音效設定已儲存");
-        };
+    await set(ref(db, "settings/sounds"), {
+        crank: document.getElementById("soundCrankInput").value.trim(),
+        win: document.getElementById("soundWinInput").value.trim(),
+        slot: document.getElementById("soundSlotInput").value.trim(),
+        pachinko: document.getElementById("soundPachinkoInput").value.trim(),
+        peg: document.getElementById("soundPegInput").value.trim(),
+        bowlingLaunch: document.getElementById("soundBowlingLaunchInput").value.trim(),
+        bowlingHit: document.getElementById("soundBowlingHitInput").value.trim(),
+        bowlingPinHit: document.getElementById("soundBowlingPinHitInput").value.trim()
+    });
+    alert("✅ 音效設定已儲存");
+};
 
         // ---------- 2. 獎品與序號管理 ----------
         window.clearPrizeForm = function() {
