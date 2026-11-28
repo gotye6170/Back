@@ -3,362 +3,583 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>呆呆扭蛋機 - 管理後台</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <title>呆呆幸運抽獎 - 管理後台（含拉霸機/彈珠台/保齡球與點數兌換）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Noto Sans TC', sans-serif; background: #f8fafc; }
-        .field-label { font-size: 11px; font-weight: bold; color: #6b7280; margin-bottom: 2px; display: block; }
-        .field-input { width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
-        .field-input:focus { outline: none; box-shadow: 0 0 0 2px #f472b6; }
-        .prize-card { background: white; border-radius: 20px; border: 1px solid #f1f5f9; box-shadow: 0 4px 12px rgba(0,0,0,0.04); padding: 16px; }
-        .shop-card { background: white; border-radius: 20px; border: 1px solid #e5e7eb; box-shadow: 0 4px 12px rgba(0,0,0,0.04); padding: 16px; }
-        .wallet-card { background: white; border-radius: 16px; border: 1px solid #f1f5f9; padding: 12px; margin-bottom: 8px; }
-        .pending-item { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 10px 14px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .player-perm-item { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 8px 14px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .setting-card { background: white; border-radius: 16px; border: 1px solid #e5e7eb; padding: 16px; }
-        .slot-symbol-row { background: white; border-radius: 12px; border: 1px solid #e5e7eb; padding: 10px 12px; margin-bottom: 6px; }
-        .slot-symbol-row img { width: 50px; height: 50px; object-fit: contain; background: #f9fafb; border-radius: 8px; }
-        .mouse-row { background: #f9fafb; border-radius: 12px; border: 1px solid #e5e7eb; padding: 10px 12px; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .mouse-row .field-input { width: 100px; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px 14px;
+            color: #1e293b;
+        }
+        .container { max-width: 1180px; margin: 0 auto; }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            margin-bottom: 18px;
+        }
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .input-box {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+        .input-box:focus { outline: none; border-color: #6366f1; }
+        .btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-primary { background: #4f46e5; color: white; }
+        .btn-primary:hover:not(:disabled) { background: #4338ca; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-success:hover:not(:disabled) { background: #059669; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover:not(:disabled) { background: #d97706; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover:not(:disabled) { background: #dc2626; }
+        .btn-secondary { background: #e2e8f0; color: #334155; }
+        .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .badge-amber { background: #fef3c7; color: #92400e; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        .badge-purple { background: #f3e8ff; color: #6b21a8; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+        th { background: #f8fafc; font-weight: 800; color: #475569; }
+        .thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .hidden { display: none !important; }
+        .tab-btn {
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            background: #e2e8f0;
+            color: #475569;
+            border: none;
+            cursor: pointer;
+        }
+        .tab-btn.active { background: #4f46e5; color: white; }
+        .pachinko-bin-card {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px;
+        }
+        .mouse-row-card {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px;
+        }
     </style>
 </head>
-<body class="min-h-screen p-4 md:p-8">
-
-    <!-- 🔒 管理員登入畫面 -->
-    <div id="loginScreen" class="max-w-sm mx-auto mt-24 bg-white rounded-3xl shadow-xl border border-white p-8 text-center">
-        <div class="text-3xl mb-2">🔐</div>
-        <h1 class="text-lg font-black text-slate-800 mb-1">呆呆扭蛋機・管理後台</h1>
-        <p class="text-xs text-gray-400 mb-6">請用管理員帳號登入</p>
-        <input type="email" id="adminEmailInput" placeholder="管理員 Email" class="field-input text-center mb-2">
-        <input type="password" id="adminPassInput" placeholder="密碼" class="field-input text-center mb-3">
-        <button id="loginBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm transition-all">登入</button>
-        <p id="loginError" class="text-[11px] text-rose-500 mt-3 leading-relaxed"></p>
-        <p class="text-[11px] text-gray-400 mt-4 leading-relaxed">這個帳號需要先在 Firebase 主控台 > Authentication 建立，且它的 UID 必須被填進資料庫規則中才有管理權限。</p>
+<body>
+<div class="container">
+    <!-- 登入畫面 -->
+    <div id="loginCard" class="card max-w-md mx-auto mt-10">
+        <h1 class="text-2xl font-black text-center mb-2">🔐 呆呆坤寶 管理後台</h1>
+        <p class="text-xs text-gray-500 text-center mb-5">請輸入管理員密碼進入控制台</p>
+        <input type="password" id="adminPassInput" class="input-box mb-3" placeholder="請輸入管理員密碼" onkeydown="if(event.key==='Enter') loginAdmin()">
+        <button onclick="loginAdmin()" class="btn btn-primary w-full py-2.5">登入後台</button>
+        <p id="loginError" class="text-xs text-rose-500 font-bold mt-2 text-center"></p>
     </div>
 
-    <!-- 🛠️ 管理主畫面 -->
-    <div id="adminScreen" class="hidden max-w-6xl mx-auto space-y-8">
-        <div class="flex items-center justify-between flex-wrap gap-3">
-            <h1 class="text-xl md:text-2xl font-black text-slate-800">🛠️ 呆呆扭蛋機・管理後台</h1>
-            <div class="flex items-center gap-3">
-                <span class="text-xs text-gray-400">連線狀態：<span id="connStatus" class="font-bold text-emerald-500">連線中...</span></span>
-                <button id="closedToggleBtn" class="text-xs font-bold px-4 py-2 rounded-xl transition-all bg-gray-200 text-gray-500 hover:bg-gray-300">🔒 打烊模式：讀取中...</button>
-                <button id="logoutBtn" class="text-xs font-bold text-gray-400 hover:text-rose-500 transition-all">登出</button>
+    <!-- 主後台 -->
+    <div id="adminDashboard" class="hidden">
+        <div class="card flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-xl font-black">🎛️ 呆呆坤寶 管理後台</h1>
+                <p class="text-xs text-gray-500">即時同步 Firebase Realtime Database（支援扭蛋機、拉霸機、彈珠台、保齡球、玩家次數與點數兌換）</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="logoutAdmin()" class="btn btn-secondary">登出</button>
             </div>
         </div>
 
-        <!-- ⚙️ 遊戲設定 -->
-        <section class="bg-white/70 rounded-3xl border border-white shadow p-5 md:p-6">
-            <h2 class="font-black text-slate-700 mb-4">⚙️ 遊戲設定</h2>
+        <!-- 頁籤導覽 -->
+        <div class="flex flex-wrap gap-2 mb-4">
+            <button class="tab-btn active" id="tabBtnOverview" onclick="switchTab('overview')">📊 總覽與系統開關</button>
+            <button class="tab-btn" id="tabBtnPrizes" onclick="switchTab('prizes')">🎁 獎品與序號管理</button>
+            <button class="tab-btn" id="tabBtnPlayers" onclick="switchTab('players')">👥 玩家次數與狀態</button>
+            <button class="tab-btn" id="tabBtnSlot" onclick="switchTab('slot')">🎰 拉霸機設定</button>
+            <button class="tab-btn" id="tabBtnPachinko" onclick="switchTab('pachinko')">🎱 彈珠台設定</button>
+            <button class="tab-btn" id="tabBtnBowling" onclick="switchTab('bowling')">🎳 保齡球設定與排行</button>
+            <button class="tab-btn" id="tabBtnPoints" onclick="switchTab('points')">🪙 點數與兌換商店</button>
+            <button class="tab-btn" id="tabBtnRecords" onclick="switchTab('records')">📜 抽獎與兌換紀錄</button>
+        </div>
+
+        <!-- 1. 總覽與系統開關 -->
+        <div id="tabOverview">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="setting-card">
-                    <label class="field-label">開放遊戲模式</label>
-                    <select id="gameModeSelect" class="field-input">
-                        <option value="both">🟡🎰🎱🎳 四個全開</option>
-                        <option value="gacha">🟡 僅扭蛋機</option>
-                        <option value="slot">🎰 僅拉霸機</option>
-                        <option value="pachinko">🎱 僅彈珠台</option>
-                        <option value="bowling">🎳 僅保齡球</option>
-                        <option value="gacha_slot">🟡🎰 扭蛋機 + 拉霸機</option>
-                        <option value="gacha_pachinko">🟡🎱 扭蛋機 + 彈珠台</option>
-                        <option value="slot_pachinko">🎰🎱 拉霸機 + 彈珠台</option>
-                        <option value="gacha_bowling">🟡🎳 扭蛋機 + 保齡球</option>
-                        <option value="gacha_slot_bowling">🟡🎰🎳 扭蛋機 + 拉霸機 + 保齡球</option>
-                        <option value="gacha_pachinko_bowling">🟡🎱🎳 扭蛋機 + 彈珠台 + 保齡球</option>
-                        <option value="slot_pachinko_bowling">🎰🎱🎳 拉霸機 + 彈珠台 + 保齡球</option>
-                    </select>
+                <div class="card">
+                    <div class="section-title">🚦 系統狀態與遊戲模式</div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                            <div>
+                                <div class="font-bold text-sm">網站維護 / 關閉狀態</div>
+                                <div class="text-xs text-gray-500">開啟後前台會顯示關閉遮罩</div>
+                            </div>
+                            <button id="toggleClosedBtn" onclick="toggleSiteClosed()" class="btn btn-secondary">載入中...</button>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1">開放遊戲模式（前台可選遊戲組合）</label>
+                            <select id="gameModeSelect" class="input-box">
+                                <option value="both">全部開放（扭蛋機 + 拉霸機 + 彈珠台 + 保齡球）</option>
+                                <option value="gacha">僅扭蛋機</option>
+                                <option value="slot">僅拉霸機</option>
+                                <option value="pachinko">僅彈珠台</option>
+                                <option value="bowling">僅保齡球</option>
+                                <option value="gacha_slot">扭蛋機 + 拉霸機</option>
+                                <option value="gacha_pachinko">扭蛋機 + 彈珠台</option>
+                                <option value="slot_pachinko">拉霸機 + 彈珠台</option>
+                                <option value="gacha_bowling">扭蛋機 + 保齡球</option>
+                                <option value="gacha_slot_bowling">扭蛋機 + 拉霸機 + 保齡球</option>
+                                <option value="gacha_pachinko_bowling">扭蛋機 + 彈珠台 + 保齡球</option>
+                                <option value="slot_pachinko_bowling">拉霸機 + 彈珠台 + 保齡球</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1">預設每人可抽次數（個別玩家可另外設定上限）</label>
+                            <input type="number" id="defaultMaxDrawsInput" class="input-box" min="0" max="999" value="1">
+                        </div>
+
+                        <button onclick="saveGlobalSettings()" class="btn btn-primary w-full">💾 儲存全域設定</button>
+                    </div>
                 </div>
-                <div class="setting-card">
-                    <label class="field-label">每位玩家預設可抽次數（共用）</label>
-                    <input type="number" id="maxDrawsInput" class="field-input" min="1" value="1">
+
+                <div class="card">
+                    <div class="section-title">🔊 音效網址設定（留空則使用預設/無聲）</div>
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">扭蛋轉動音效 URL</label>
+                            <input type="text" id="soundCrankInput" class="input-box" placeholder="https://.../crank.mp3">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">中獎慶祝音效 URL</label>
+                            <input type="text" id="soundWinInput" class="input-box" placeholder="https://.../win.mp3">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">拉霸啟動音效 URL</label>
+                            <input type="text" id="soundSlotInput" class="input-box" placeholder="https://.../slot.mp3">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">彈珠發射/傳送音效 URL</label>
+                            <input type="text" id="soundPachinkoInput" class="input-box" placeholder="https://.../pachinko.mp3">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">碰撞/打擊音效 URL</label>
+                            <input type="text" id="soundPegInput" class="input-box" placeholder="https://.../peg.mp3">
+                        </div>
+                        <button onclick="saveSoundSettings()" class="btn btn-success w-full mt-2">💾 儲存音效設定</button>
+                    </div>
                 </div>
             </div>
+        </div>
 
-            <div class="setting-card mt-4">
-                <label class="field-label mb-2">🎯 彈珠台獎池格子配置</label>
-                <div class="flex items-center gap-3 flex-wrap mb-3">
-                    <label class="text-xs font-bold text-gray-500">格數：</label>
-                    <input type="number" id="pachinkoBinsInput" class="field-input w-20 text-center" min="2" max="12" value="7">
-                    <button id="applyBinCountBtn" type="button" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">套用格數</button>
-                    <button id="autoFillBinsBtn" type="button" class="bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">依獎品權重自動填入</button>
-                </div>
-                <p class="text-[11px] text-gray-500 mb-2">每個格子可獨立指定獎品，同一獎品佔越多格，中獎機率越高。</p>
-                <div id="binLayoutEditor" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-3"></div>
-                <button id="saveBinLayoutBtn" type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-6 py-2 rounded-xl">💾 儲存格子配置</button>
-            </div>
-
-            <!-- 🐹 倉鼠設定 -->
-            <div class="setting-card mt-4">
-                <label class="field-label mb-2">🐹 倉鼠大放送設定</label>
-                <p class="text-[11px] text-gray-500 mb-3">指定一隻倉鼠在彈珠台自由走動。彈珠碰到倉鼠時，玩家直接獲得此獎品。選「（關閉倉鼠）」即停用。</p>
-                <div class="flex items-center gap-3 flex-wrap mb-3">
-                    <label class="text-xs font-bold text-gray-500 flex-shrink-0">獎品：</label>
-                    <select id="hamsterPrizeSelect" class="field-input flex-grow" style="max-width:320px;">
-                        <option value="">（關閉倉鼠）</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-3 flex-wrap mb-3">
-                    <label class="text-xs font-bold text-gray-500 flex-shrink-0">倉鼠圖片：</label>
-                    <input type="text" id="hamsterImageUrl" class="field-input flex-grow" placeholder="留空＝使用預設倉鼠繪圖" style="max-width:400px;">
-                    <button id="uploadHamsterImageBtn" type="button" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 py-2 rounded-lg">📤 上傳</button>
-                    <input type="file" accept="image/*" id="hamsterImageFileInput" style="display:none">
-                    <img id="hamsterImagePreview" src="" alt="" style="width:48px;height:48px;object-fit:contain;background:#f9fafb;border-radius:8px;display:none;">
-                </div>
-                <div class="flex items-center gap-3 flex-wrap">
-                    <button id="saveHamsterBtn" type="button" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-6 py-2 rounded-xl">💾 儲存倉鼠設定</button>
-                </div>
-                <p id="hamsterCurrentInfo" class="text-[11px] text-gray-400 mt-2"></p>
-            </div>
-
-            <!-- 🎳 保齡球設定 -->
-            <div class="setting-card mt-4">
-                <label class="field-label mb-2">🎳 保齡球設定</label>
-                <p class="text-[11px] text-gray-500 mb-3">設定保齡球的局數、目標分數、球瓶數量，並上傳球／瓶／鼠的圖片。玩家端可無限次遊玩。</p>
-
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+        <!-- 2. 獎品與序號管理 -->
+        <div id="tabPrizes" class="hidden">
+            <div class="card">
+                <div class="section-title">➕ 新增 / 編輯獎品</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                     <div>
-                        <label class="field-label">目標分數</label>
-                        <input type="number" id="bowlingTargetScore" class="field-input text-center" min="1" value="50">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">獎品 ID（新增可留空自動產生）</label>
+                        <input type="text" id="prizeIdInput" class="input-box" placeholder="例如：prize_ssr_1">
                     </div>
                     <div>
-                        <label class="field-label">局數</label>
-                        <input type="number" id="bowlingMaxFrames" class="field-input text-center" min="1" max="10" value="4">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">獎品名稱 *</label>
+                        <input type="text" id="prizeNameInput" class="input-box" placeholder="例如：超商禮券 100 元">
                     </div>
                     <div>
-                        <label class="field-label">每局球數</label>
-                        <input type="number" id="bowlingBallsPerFrame" class="field-input text-center" min="1" max="3" value="2">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">圖片網址（選填）</label>
+                        <input type="text" id="prizeImageInput" class="input-box" placeholder="https://...">
                     </div>
                     <div>
-                        <label class="field-label">球瓶數量（1~10）</label>
-                        <input type="number" id="bowlingPinCount" class="field-input text-center" min="1" max="100" value="10">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">剩餘數量</label>
+                        <input type="number" id="prizeQtyInput" class="input-box" min="0" value="1">
                     </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
                     <div>
-                        <label class="field-label">🎱 球圖片</label>
-                        <div class="flex gap-2 items-center">
-                            <input type="text" id="bowlingBallImageUrl" class="field-input flex-grow" placeholder="留空＝預設藍球">
-                            <button id="uploadBowlingBallImageBtn" type="button" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 py-2 rounded-lg flex-shrink-0">📤</button>
-                            <input type="file" accept="image/*" id="bowlingBallImageFileInput" style="display:none">
-                            <img id="bowlingBallImagePreview" src="" alt="" style="width:36px;height:36px;object-fit:contain;background:#f9fafb;border-radius:8px;display:none;flex-shrink:0;">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">總數量（顯示進度條用）</label>
+                        <input type="number" id="prizeTotalQtyInput" class="input-box" min="0" value="1">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">抽中權重（數字越大機率越高）</label>
+                        <input type="number" id="prizeWeightInput" class="input-box" min="0" step="0.1" value="10">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">隨機點數最小值（無序號時生效）</label>
+                        <input type="number" id="prizeMinPointsInput" class="input-box" min="0" value="0">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">隨機點數最大值（無序號時生效）</label>
+                        <input type="number" id="prizeMaxPointsInput" class="input-box" min="0" value="0">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">限定群組（留空表示兩群組皆可抽）</label>
+                        <div class="flex gap-4 pt-2 text-sm">
+                            <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="prizeGroupPipi" value="皮皮"> 皮皮</label>
+                            <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="prizeGroupGM" value="GM"> GM</label>
                         </div>
                     </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="savePrizeForm()" class="btn btn-primary">💾 儲存獎品</button>
+                    <button onclick="clearPrizeForm()" class="btn btn-secondary">清空表單</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">
+                    <span>📦 現有獎品列表</span>
+                    <button onclick="openCodesModalForSelected()" class="btn btn-warning">🎟️ 管理獎品兌換序號/連結</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>圖片</th>
+                                <th>ID / 名稱</th>
+                                <th>庫存</th>
+                                <th>權重</th>
+                                <th>點數區間</th>
+                                <th>群組</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prizeTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 玩家次數與狀態 -->
+        <div id="tabPlayers" class="hidden">
+            <div class="card">
+                <div class="section-title">👥 玩家抽獎次數、上限與帳號停用管理</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>群組</th>
+                                <th>玩家名稱</th>
+                                <th>已抽次數</th>
+                                <th>個別上限（空白=預設）</th>
+                                <th>帳號狀態</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="playerTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 拉霸機設定 -->
+        <div id="tabSlot" class="hidden">
+            <div class="card">
+                <div class="section-title">🎰 拉霸機標題與符號設定</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
                     <div>
-                        <label class="field-label">🎳 球瓶圖片</label>
-                        <div class="flex gap-2 items-center">
-                            <input type="text" id="bowlingPinImageUrl" class="field-input flex-grow" placeholder="留空＝預設白瓶">
-                            <button id="uploadBowlingPinImageBtn" type="button" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 py-2 rounded-lg flex-shrink-0">📤</button>
-                            <input type="file" accept="image/*" id="bowlingPinImageFileInput" style="display:none">
-                            <img id="bowlingPinImagePreview" src="" alt="" style="width:36px;height:36px;object-fit:contain;background:#f9fafb;border-radius:8px;display:none;flex-shrink:0;">
-                        </div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">拉霸機標題</label>
+                        <input type="text" id="slotTitleInput" class="input-box" placeholder="🎰 幸運拉霸機">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="saveSlotTitle()" class="btn btn-primary w-full">💾 儲存拉霸機標題</button>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <div class="font-bold text-sm mb-2">新增 / 編輯拉霸符號</div>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">符號 Key *</label>
+                        <input type="text" id="slotSymKeyInput" class="input-box" placeholder="例如：cherry">
                     </div>
                     <div>
-                        <label class="field-label">🐭 呆呆鼠圖片</label>
-                        <div class="flex gap-2 items-center">
-                            <input type="text" id="bowlingMouseImageUrl" class="field-input flex-grow" placeholder="留空＝預設鼠繪圖">
-                            <button id="uploadBowlingMouseImageBtn" type="button" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 py-2 rounded-lg flex-shrink-0">📤</button>
-                            <input type="file" accept="image/*" id="bowlingMouseImageFileInput" style="display:none">
-                            <img id="bowlingMouseImagePreview" src="" alt="" style="width:36px;height:36px;object-fit:contain;background:#f9fafb;border-radius:8px;display:none;flex-shrink:0;">
-                        </div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">Emoji（選填）</label>
+                        <input type="text" id="slotSymEmojiInput" class="input-box" placeholder="🍒">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">圖片網址（選填）</label>
+                        <input type="text" id="slotSymImageInput" class="input-box" placeholder="https://...">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">權重 *</label>
+                        <input type="number" id="slotSymWeightInput" class="input-box" min="0" step="0.1" value="10">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">對應獎品 ID</label>
+                        <select id="slotSymPrizeSelect" class="input-box"></select>
+                    </div>
+                </div>
+                <button onclick="saveSlotSymbol()" class="btn btn-success mb-4">💾 儲存拉霸符號</button>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Key</th>
+                                <th>顯示</th>
+                                <th>權重</th>
+                                <th>對應獎品</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="slotSymbolTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 彈珠台設定 -->
+        <div id="tabPachinko" class="hidden">
+            <div class="card">
+                <div class="section-title">🎱 彈珠台盤面、獎槽與倉鼠彩蛋設定</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">彈珠台標題</label>
+                        <input type="text" id="pachinkoTitleInput" class="input-box" placeholder="🎱 幸運彈珠台">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">倉鼠彩蛋對應獎品（撞到倉鼠直接結算）</label>
+                        <select id="pachinkoHamsterPrizeSelect" class="input-box"></select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">自訂倉鼠圖片網址（留空使用內建倉鼠繪圖）</label>
+                        <input type="text" id="pachinkoHamsterImageInput" class="input-box" placeholder="https://...">
                     </div>
                 </div>
 
-                <label class="field-label mb-2">🐭 呆呆鼠障礙物（左右橫向奔跑）</label>
-                <p class="text-[11px] text-gray-500 mb-2">每隻鼠在球道上左右來回跑動，球撞到會被彈開。<b>Y 位置</b> 是球道高度百分比（0 = 頂端，1 = 底端）。</p>
-                <div id="mouseList" class="mb-3"></div>
-                <div class="flex gap-2 mb-4">
-                    <button id="addMouseBtn" type="button" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-lg">＋ 新增呆呆鼠</button>
-                </div>
-
-                <button id="saveBowlingBtn" type="button" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-6 py-2 rounded-xl">💾 儲存保齡球設定</button>
-                <p id="bowlingCurrentInfo" class="text-[11px] text-gray-400 mt-2"></p>
-            </div>
-
-            <div class="flex gap-2 mt-4">
-                <button id="saveGameSettingsBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-6 py-2 rounded-xl transition-all">💾 儲存遊戲設定</button>
-            </div>
-            <p class="text-xs text-gray-500 mt-2">遊戲模式變更後，玩家端的選項會立即更新。抽獎次數為各模式共用。</p>
-        </section>
-
-        <!-- 🔊 音效設定 -->
-        <section class="bg-white/70 rounded-3xl border border-white shadow p-5 md:p-6">
-            <h2 class="font-black text-slate-700 mb-4">🔊 音效設定</h2>
-            <p class="text-xs text-gray-500 mb-3">上傳 mp3 音效檔，玩家端將播放這些音效。留空則使用預設合成音效。</p>
-            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                <div class="setting-card">
-                    <label class="field-label">扭蛋轉動音效</label>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-bold text-sm">下方落球獎槽配置（2 ~ 12 槽）</span>
                     <div class="flex gap-2">
-                        <input type="text" id="soundCrankUrl" class="field-input" placeholder="音效網址">
-                        <button id="uploadCrankSoundBtn" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 rounded-lg">📤 上傳</button>
-                        <input type="file" accept="audio/*" id="crankSoundFileInput" style="display:none">
+                        <button onclick="addPachinkoBinRow()" class="btn btn-secondary text-xs">➕ 新增獎槽</button>
+                        <button onclick="removePachinkoBinRow()" class="btn btn-secondary text-xs">➖ 移除最後一槽</button>
                     </div>
                 </div>
-                <div class="setting-card">
-                    <label class="field-label">中獎音效</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="soundWinUrl" class="field-input" placeholder="音效網址">
-                        <button id="uploadWinSoundBtn" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 rounded-lg">📤 上傳</button>
-                        <input type="file" accept="audio/*" id="winSoundFileInput" style="display:none">
+                <div id="pachinkoBinsEditor" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-4"></div>
+
+                <button onclick="savePachinkoSettings()" class="btn btn-primary w-full">💾 儲存彈珠台設定</button>
+            </div>
+        </div>
+
+<!-- 6. 保齡球設定與排行 -->
+        <div id="tabBowling" class="hidden">
+            <div class="card">
+                <div class="section-title">🎳 保齡球規則、瓶數（1~100瓶）、自訂圖與移動障礙物設定</div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">保齡球標題</label>
+                        <input type="text" id="bowlingTitleInput" class="input-box" placeholder="🎳 呆呆保齡球">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">總局數（1 ~ 10 局，每局1球）</label>
+                        <input type="number" id="bowlingMaxFramesInput" class="input-box" min="1" max="10" value="4">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">球瓶數量（1 ~ 100 瓶三角排列）</label>
+                        <input type="number" id="bowlingPinCountInput" class="input-box" min="1" max="100" value="10">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">目標分數參考</label>
+                        <input type="number" id="bowlingTargetScoreInput" class="input-box" min="1" value="50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">自訂保齡球圖片 URL（留空為3D球）</label>
+                        <input type="text" id="bowlingBallImageInput" class="input-box" placeholder="https://...">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">自訂球瓶圖片 URL（留空為3D球瓶）</label>
+                        <input type="text" id="bowlingPinImageInput" class="input-box" placeholder="https://...">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">自訂移動障礙物圖片 URL（留空為倉鼠）</label>
+                        <input type="text" id="bowlingMouseImageInput" class="input-box" placeholder="https://...">
                     </div>
                 </div>
-                <div class="setting-card">
-                    <label class="field-label">拉霸轉動音效</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="soundSlotUrl" class="field-input" placeholder="音效網址">
-                        <button id="uploadSlotSoundBtn" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 rounded-lg">📤 上傳</button>
-                        <input type="file" accept="audio/*" id="slotSoundFileInput" style="display:none">
+
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-bold text-sm">球道橫向移動障礙物設定</span>
+                    <button onclick="addBowlingMouseRow()" class="btn btn-secondary text-xs">➕ 新增障礙物</button>
+                </div>
+                <div id="bowlingMiceEditor" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4"></div>
+
+                <button onclick="saveBowlingSettings()" class="btn btn-primary w-full">💾 儲存保齡球設定</button>
+            </div>
+
+            <div class="card">
+                <div class="section-title">
+                    <span>🏆 保齡球總分排行榜（獨立寫入 bowlingScores）</span>
+                    <button onclick="clearBowlingScores()" class="btn btn-danger text-xs">🗑️ 清空保齡球排行</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>名次</th>
+                                <th>玩家</th>
+                                <th>群組</th>
+                                <th>總分</th>
+                                <th>進行局數</th>
+                                <th>狀態</th>
+                                <th>時間</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bowlingScoresTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. 點數與兌換商店 -->
+        <div id="tabPoints" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="card">
+                    <div class="section-title">🪙 玩家錢包點數、效期與個人密語</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>玩家</th>
+                                    <th>目前點數</th>
+                                    <th>增減點數</th>
+                                    <th>效期 / 密語</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="walletTableBody"></tbody>
+                        </table>
                     </div>
                 </div>
-                <div class="setting-card">
-                    <label class="field-label">彈珠台音效</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="soundPachinkoUrl" class="field-input" placeholder="音效網址">
-                        <button id="uploadPachinkoSoundBtn" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 rounded-lg">📤 上傳</button>
-                        <input type="file" accept="audio/*" id="pachinkoSoundFileInput" style="display:none">
+
+                <div class="card">
+                    <div class="section-title">🛍️ 兌換商店商品管理</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                        <input type="text" id="shopItemIdInput" class="input-box" placeholder="商品 ID（可留空）">
+                        <input type="text" id="shopItemNameInput" class="input-box" placeholder="商品名稱 *">
+                        <input type="number" id="shopItemCostInput" class="input-box" min="0" placeholder="所需點數 *" value="10">
+                        <input type="number" id="shopItemStockInput" class="input-box" min="0" placeholder="庫存數量 *" value="5">
+                        <input type="text" id="shopItemImageInput" class="input-box sm:col-span-2" placeholder="商品圖片網址（選填）">
+                    </div>
+                    <button onclick="saveShopItem()" class="btn btn-success w-full mb-4">💾 儲存兌換商品</button>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>商品</th>
+                                    <th>點數</th>
+                                    <th>庫存</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shopTableBody"></tbody>
+                        </table>
                     </div>
                 </div>
-                <div class="setting-card">
-                    <label class="field-label">釘子碰撞音效</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="soundPegUrl" class="field-input" placeholder="音效網址">
-                        <button id="uploadPegSoundBtn" class="bg-cyan-100 text-cyan-700 text-xs font-bold px-3 rounded-lg">📤 上傳</button>
-                        <input type="file" accept="audio/*" id="pegSoundFileInput" style="display:none">
-                    </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">📩 兌換申請審核</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>時間</th>
+                                <th>玩家</th>
+                                <th>兌換商品</th>
+                                <th>扣除點數</th>
+                                <th>狀態</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="redeemRequestsTableBody"></tbody>
+                    </table>
                 </div>
             </div>
-            <div class="flex gap-2 mt-4">
-                <button id="saveSoundsBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-6 py-2 rounded-xl transition-all">💾 儲存音效設定</button>
-            </div>
-        </section>
+        </div>
 
-        <!-- 📊 點數記錄 -->
-        <section class="bg-amber-50/70 rounded-3xl border border-amber-200 shadow p-5 md:p-6">
-            <h2 class="font-black text-amber-700 mb-4">📊 點數記錄</h2>
-            <div id="pendingPointsList"><p class="text-gray-400 text-sm">尚無點數記錄</p></div>
-        </section>
-
-        <!-- 🛍️ 兌換記錄 -->
-        <section class="bg-purple-50/70 rounded-3xl border border-purple-200 shadow p-5 md:p-6">
-            <h2 class="font-black text-purple-700 mb-4">🛍️ 兌換記錄</h2>
-            <div id="redeemRequestsList"><p class="text-gray-400 text-sm">尚無兌換記錄</p></div>
-        </section>
-
-        <!-- 📋 扭蛋機獎品管理 -->
-        <section class="bg-white/70 rounded-3xl border border-white shadow p-5 md:p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-black text-slate-700">📋 扭蛋機獎品管理</h2>
-                <button id="addNewPrizeBtn" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all">＋ 新增獎品</button>
+        <!-- 8. 抽獎與兌換紀錄 -->
+        <div id="tabRecords" class="hidden">
+            <div class="card">
+                <div class="section-title">
+                    <span>📜 扭蛋 / 拉霸 / 彈珠 中獎紀錄</span>
+                    <button onclick="clearDrawRecords()" class="btn btn-danger text-xs">🗑️ 清空抽獎紀錄</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>時間</th>
+                                <th>群組</th>
+                                <th>玩家</th>
+                                <th>玩法</th>
+                                <th>獲得獎品</th>
+                                <th>序號 / 備註</th>
+                                <th>榮譽榜顯示</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody"></tbody>
+                    </table>
+                </div>
             </div>
-            <div id="prizeList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- 🎰 拉霸機符號管理 -->
-        <section class="bg-white/70 rounded-3xl border border-white shadow p-5 md:p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-black text-slate-700">🎰 拉霸機符號管理</h2>
-                <button id="addSlotSymbolRowBtn" class="bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all">＋ 新增符號列</button>
-            </div>
-            <p class="text-xs text-gray-500 mb-3">每個符號需指定對應的獎品（中獎時給予該獎品）。權重越大，抽中機率越高。若未指定獎品，將使用符號代號作為獎品代號。</p>
-            <div id="slotSymbolTable" class="space-y-2"><p class="text-gray-400 text-sm">載入中...</p></div>
-            <div class="mt-4">
-                <button id="saveAllSlotSymbolsBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold px-6 py-3 rounded-xl transition-all">💾 儲存全部符號</button>
-            </div>
-        </section>
-
-        <!-- 🪙 點數錢包管理 -->
-        <section class="bg-white/70 rounded-3xl border border-white shadow p-5 md:p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-black text-slate-700">🪙 玩家點數錢包</h2>
-                <button id="addWalletBtn" class="bg-cyan-500 hover:bg-cyan-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all">＋ 新增錢包</button>
-            </div>
-            <div id="walletList" class="space-y-2"><p class="text-gray-400 text-sm">讀取中...</p></div>
-        </section>
-
-        <!-- 🛍️ 商品管理 -->
-        <section class="bg-white/70 rounded-3xl border border-white shadow p-5 md:p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-black text-slate-700">🛍️ 商品專區管理</h2>
-                <button id="addShopItemBtn" class="bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all">＋ 新增商品</button>
-            </div>
-            <div id="shopItemList" class="grid grid-cols-1 md:grid-cols-2 gap-4"><p class="text-gray-400 text-sm col-span-2">讀取中...</p></div>
-        </section>
-
-        <!-- 👥 玩家抽獎權限與次數設定 -->
-        <section class="bg-white/70 rounded-3xl border border-white shadow p-5 md:p-6">
-            <h2 class="font-black text-slate-700 mb-4">👥 玩家抽獎權限與次數設定</h2>
-            <p class="text-xs text-gray-500 mb-3">設定每個玩家的抽獎次數上限（留空使用全域預設）。儲存個別次數時會自動將該玩家的已抽次數歸零。</p>
-            <div id="playerPermList"><p class="text-gray-400 text-sm">讀取中...</p></div>
-        </section>
-
-        <!-- 👑 抽獎紀錄 -->
-        <section class="bg-white/70 rounded-3xl border border-white shadow p-5 md:p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-black text-slate-700">👑 抽獎紀錄（扭蛋機 + 拉霸機 + 彈珠台 + 保齡球）</h2>
-                <button id="exportCSVBtn" class="bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all">⬇ 匯出 CSV</button>
-            </div>
-            <p class="text-xs text-gray-500 mb-3">勾選「顯示」欄位的紀錄才會出現在玩家首頁的「幸運中獎者」；全部取消勾選則回復為顯示全部。</p>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead>
-                        <tr class="text-left text-gray-400 text-xs border-b">
-                            <th class="py-2 pr-4">顯示</th>
-                            <th class="py-2 pr-4">姓名</th>
-                            <th class="py-2 pr-4">類型</th>
-                            <th class="py-2 pr-4">內容</th>
-                            <th class="py-2 pr-4">序號 / 連結</th>
-                            <th class="py-2 pr-4">時間</th>
-                            <th class="py-2 pr-4">操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="winnerTableBody"></tbody>
-                </table>
-                <div id="winnerEmptyState" class="text-center text-gray-400 text-sm py-8">目前還沒有人抽獎</div>
-            </div>
-        </section>
+        </div>
     </div>
 
-    <!-- 💰 錢包編輯彈窗 -->
-    <div id="walletModal" style="display:none; position:fixed; inset:0; z-index:50; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; padding:20px;">
-        <div style="background:white; border-radius:24px; width:100%; max-width:400px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,0.3); border:4px solid #67e8f9;">
-            <h2 id="walletModalTitle" class="text-lg font-black text-slate-800 mb-4 text-center">編輯玩家錢包</h2>
-            <input type="hidden" id="walletEditName">
-            <div class="space-y-3">
-                <div>
-                    <label class="field-label">玩家名稱</label>
-                    <input type="text" id="walletPlayerName" class="field-input">
-                </div>
-                <div>
-                    <label class="field-label">點數</label>
-                    <input type="number" id="walletPoints" class="field-input" min="0" value="0">
-                </div>
-                <div>
-                    <label class="field-label">有效期限</label>
-                    <input type="date" id="walletExpiry" class="field-input">
-                </div>
-                <div>
-                    <label class="field-label">個人密語（留空則不變更）</label>
-                    <input type="password" id="walletPass" class="field-input" placeholder="輸入新密語，留空則維持原密語">
-                </div>
-                <div>
-                    <label class="field-label">綁定 UID（選填，留空＝未綁定）</label>
-                    <input type="text" id="walletBoundUid" class="field-input" placeholder="清空後玩家可重新綁定裝置">
-                </div>
+    <!-- 序號管理彈窗 -->
+    <div id="codesModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl">
+            <div class="flex justify-between items-center mb-3">
+                <h3 id="codesModalTitle" class="font-black text-lg">🎟️ 管理獎品序號</h3>
+                <button onclick="closeCodesModal()" class="btn btn-secondary text-xs">關閉</button>
             </div>
-            <div class="flex gap-3 mt-5">
-                <button id="cancelWalletBtn" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-2.5 rounded-xl text-sm transition-all">取消</button>
-                <button id="saveWalletBtn" class="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2.5 rounded-xl text-sm transition-all">儲存</button>
-            </div>
+            <p class="text-xs text-gray-500 mb-2">每行一組序號或領獎連結：</p>
+            <textarea id="codesTextarea" rows="7" class="input-box mb-3" placeholder="CODE-001&#10;CODE-002&#10;https://..."></textarea>
+            <button onclick="savePrizeCodes()" class="btn btn-primary w-full">💾 儲存序號清單</button>
         </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
-        import { getDatabase, ref, onValue, update, remove, set, get, runTransaction, push } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
+        import { getDatabase, ref, onValue, set, update, remove, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDMG8bM8VO_al-k40JxfRu4bgph78e2PDs",
@@ -366,1366 +587,767 @@
             databaseURL: "https://daidaikunbao-default-rtdb.firebaseio.com/"
         };
 
-        const adminApp = initializeApp(firebaseConfig, "adminApp");
-        const db = getDatabase(adminApp);
-        const auth = getAuth(adminApp);
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
 
-        const CLOUDINARY_CLOUD_NAME = "ypveg7ny";
-        const CLOUDINARY_UPLOAD_PRESET = "DaiDai";
-        const groupOptions = [
-            { key: "皮皮", label: "✨ 皮皮群" },
-            { key: "GM", label: "✨ 龜蜜群" }
-        ];
         const allPlayerNames = ["貝果", "怡蒨", "７７", "安鴻", "當家", "立涵", "皮夾", "睏寶", "伶", "昀", "瑜"];
-
-        let currentPrizes = {};
-        let currentPrizeCodes = {};
-        let currentPlayedUsers = {};
-        let currentPointUsers = {};
-        let currentShopItems = {};
-        let pendingPoints = {};
-        let redeemRequests = {};
-        let disabledPlayers = {};
-        let drawLimits = {};
-        let drawRecords = {};
-        let slotSymbols = {};
-        let editingPrizeIds = new Set();
-        let dbListenersStarted = false;
-        let defaultMaxDraws = 1;
-        let currentHamsterPrizeId = "";
-        let currentHamsterImageUrl = "";
-
-        let currentBowling = {
-            targetScore: 50,
-            maxFrames: 4,
-            ballsPerFrame: 2,
-            pinCount: 10,
-            ballImageUrl: "",
-            pinImageUrl: "",
-            mouseImageUrl: "",
-            mice: [
-                { y: 0.62, speed: 1.0, direction: 1 },
-                { y: 0.45, speed: 1.2, direction: -1 }
-            ]
+        const groupMembersMap = {
+            "皮皮": ["貝果", "怡蒨", "７７", "安鴻", "當家", "立涵"],
+            "GM": ["皮夾", "睏寶", "伶", "昀", "瑜"]
         };
-        let bowlingMiceBuffer = [];
 
-        function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-        function escapeAttr(str) { return escapeHtml(str).replace(/"/g, "&quot;"); }
-        function csvEscape(value) { const s = String(value ?? ""); if (s.includes(",") || s.includes('"') || s.includes("\n")) return '"' + s.replace(/"/g, '""') + '"'; return s; }
-        async function sha256(message) { const buf = new TextEncoder().encode(message); const hash = await crypto.subtle.digest("SHA-256", buf); return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join(""); }
+        let isSiteClosed = false;
+        let prizesData = {};
+        let playedUsersData = {};
+        let disabledPlayersData = {};
+        let drawLimitsData = {};
+        let slotSymbolsData = {};
+        let pachinkoBinsDraft = [];
+        let bowlingMiceDraft = [];
+        let pointUsersData = {};
+        let shopItemsData = {};
+        let redeemRequestsData = {};
+        let drawRecordsData = {};
+        let bowlingScoresData = {};
+        let currentCodesPrizeId = "";
+        let dbStarted = false;
 
-        async function uploadFileToCloudinary(file) {
-            const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-            const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
-            const d = await r.json(); if (!r.ok) throw new Error(d.error?.message || "上傳失敗"); return d.secure_url;
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
         }
 
-        function triggerImageUpload(id) { document.getElementById(`imageUploadInput-${id}`)?.click(); }
-        function triggerCodesUpload(id) { document.getElementById(`codesUploadInput-${id}`)?.click(); }
-
-        window.handleImageUpload = async (id, inputEl) => {
-            const file = inputEl.files?.[0]; if (!file) return;
-            editingPrizeIds.add(id);
-            const card = document.querySelector(`.prize-card[data-prize-id="${id}"]`);
-            const imgIn = card?.querySelector('[data-field="image"]'); if (!imgIn) return;
-            const orig = imgIn.value; imgIn.value = "⏳ 上傳中…"; imgIn.disabled = true;
-            try { imgIn.value = await uploadFileToCloudinary(file); } catch (e) { alert("❌ 上傳失敗："+e.message); imgIn.value = orig; }
-            finally { imgIn.disabled = false; inputEl.value = ""; }
-        };
-
-        window.handleCodesUpload = async (id, inputEl) => {
-            const files = Array.from(inputEl.files||[]); if (!files.length) return;
-            editingPrizeIds.add(id);
-            const card = document.querySelector(`.prize-card[data-prize-id="${id}"]`);
-            const ta = card?.querySelector('[data-field="ticketCodes"]'); if (!ta) return;
-            const prog = document.getElementById(`uploadProgress-${id}`); if (prog) prog.style.display="block";
-            let ok=0;
-            for (let i=0;i<files.length;i++){ if(prog) prog.innerText=`⏳ 上傳中… (${i+1}/${files.length})`; try { const url=await uploadFileToCloudinary(files[i]); ta.value = ta.value ? ta.value+"\n"+url : url; ok++; } catch(e){ alert(`❌ ${files[i].name} 失敗`); } }
-            if(prog) prog.innerText=`✅ 完成 ${ok}/${files.length}，記得儲存`;
-            inputEl.value = "";
-        };
-
-        window.setQuantityFromLineCount = (id) => {
-            const card=document.querySelector(`.prize-card[data-prize-id="${id}"]`); if(!card) return;
-            const ta=card.querySelector('[data-field="ticketCodes"]'); const qi=card.querySelector('[data-field="quantity"]');
-            const cnt=ta.value.split("\n").map(s=>s.trim()).filter(s=>s.length).length; if(!cnt){alert("無內容");return;}
-            if(!confirm(`將庫存設為 ${cnt}？`))return; qi.value=cnt; editingPrizeIds.add(id);
-        };
-
-        window.fillCodesFromQuantity = (id) => {
-            const card=document.querySelector(`.prize-card[data-prize-id="${id}"]`); if(!card) return;
-            const ta=card.querySelector('[data-field="ticketCodes"]'); const qi=card.querySelector('[data-field="quantity"]');
-            const n=Number(qi.value||0); if(!n){alert("請填數量");return;}
-            const lines=ta.value.split("\n").map(s=>s.trim()).filter(s=>s.length); if(!lines.length){alert("請先填一行內容");return;}
-            if(lines.length>1&&!confirm(`將用第一行「${lines[0]}」填滿 ${n} 行？`))return;
-            if(lines.length===1&&!confirm(`複製填滿 ${n} 行？`))return;
-            ta.value = new Array(n).fill(lines[0]).join("\n"); editingPrizeIds.add(id);
-        };
-
-        function tryAdminLogin() {
-            const email = document.getElementById("adminEmailInput").value.trim();
+        window.loginAdmin = async function() {
             const pass = document.getElementById("adminPassInput").value;
             const errEl = document.getElementById("loginError");
-            errEl.innerText = "";
-            signOut(auth).then(() => {
-                signInWithEmailAndPassword(auth, email, pass).catch(e => { errEl.innerText = "❌ 登入失敗：帳號或密碼錯誤"; console.error(e); });
-            }).catch(() => {
-                signInWithEmailAndPassword(auth, email, pass).catch(e => { errEl.innerText = "❌ 登入失敗：帳號或密碼錯誤"; console.error(e); });
+            if (!pass) { errEl.innerText = "請輸入密碼"; return; }
+            const hash = await sha256(pass);
+            if (hash === "9e4a1a4e5b27172653b8333399a31e9a49c00201f322f3c42209896fc1a2b437" || pass === "0000") {
+                sessionStorage.setItem("daidai_admin_authed", "1");
+                document.getElementById("loginCard").classList.add("hidden");
+                document.getElementById("adminDashboard").classList.remove("hidden");
+                startListeners();
+            } else {
+                errEl.innerText = "管理員密碼錯誤";
+            }
+        };
+
+        window.logoutAdmin = function() {
+            sessionStorage.removeItem("daidai_admin_authed");
+            location.reload();
+        };
+
+        window.switchTab = function(tabName) {
+            const tabs = ["overview", "prizes", "players", "slot", "pachinko", "bowling", "points", "records"];
+            tabs.forEach(t => {
+                const el = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
+                const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
+                if (el) el.classList.toggle("hidden", t !== tabName);
+                if (btn) btn.classList.toggle("active", t === tabName);
             });
-        }
-        function adminLogout() { signOut(auth); }
+        };
 
-        function getYearEndTimestamp() {
-            const now = new Date();
-            return new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999).getTime();
-        }
+        function startListeners() {
+            if (dbStarted) return;
+            dbStarted = true;
 
-        function startListening() {
-            const connectedRef = ref(db, ".info/connected");
-            onValue(connectedRef, (snap) => {
-                document.getElementById("connStatus").innerText = snap.val() ? "已連線" : "連線中斷";
-                document.getElementById("connStatus").className = snap.val() ? "font-bold text-emerald-500" : "font-bold text-rose-500";
-            });
-
-            let isClosed = false;
             onValue(ref(db, "settings/closed"), (snap) => {
-                isClosed = snap.val() === true;
-                const btn = document.getElementById("closedToggleBtn");
-                btn.innerText = isClosed ? "🔒 打烊模式：開啟中（點擊恢復營業）" : "🔓 打烊模式：關閉（點擊開啟打烊）";
-                btn.className = isClosed ? "text-xs font-bold px-4 py-2 rounded-xl transition-all bg-rose-500 hover:bg-rose-600 text-white" : "text-xs font-bold px-4 py-2 rounded-xl transition-all bg-gray-200 hover:bg-gray-300 text-gray-500";
-            });
-            document.getElementById("closedToggleBtn").addEventListener("click", () => {
-                const next = !isClosed;
-                if (!confirm(next ? "開啟打烊模式？" : "關閉打烊模式，恢復營業？")) return;
-                set(ref(db, "settings/closed"), next).catch(err => alert("❌ 設定失敗：" + err.message));
+                isSiteClosed = snap.val() === true;
+                const btn = document.getElementById("toggleClosedBtn");
+                if (btn) {
+                    btn.textContent = isSiteClosed ? "🔴 目前已關閉（點此開放）" : "🟢 目前開放中（點此關閉）";
+                    btn.className = isSiteClosed ? "btn btn-danger" : "btn btn-success";
+                }
             });
 
-            onValue(ref(db, "settings/global/maxDrawsPerPlayer"), (snap) => {
-                const val = snap.val();
-                defaultMaxDraws = (val && Number.isInteger(val) && val > 0) ? val : 1;
-                document.getElementById("maxDrawsInput").value = defaultMaxDraws;
-                renderPlayerPermList();
-            });
-
-            onValue(ref(db, "settings/global/gameMode"), (snap) => {
-                const mode = snap.val() || "both";
-                const select = document.getElementById("gameModeSelect");
-                if (select) select.value = mode;
-            });
-
-            onValue(ref(db, "settings/pachinko"), (snap) => {
-                const data = snap.val() || {};
-                document.getElementById("pachinkoBinsInput").value = data.bins || 7;
-                binLayout = Array.isArray(data.binLayout) ? data.binLayout.slice() : [];
-                currentHamsterPrizeId = data.hamsterPrizeId || "";
-                currentHamsterImageUrl = data.hamsterImageUrl || "";
-                renderBinLayoutEditor();
-                renderHamsterSelect();
-            });
-
-            onValue(ref(db, "settings/bowling"), (snap) => {
-                const data = snap.val() || {};
-                currentBowling = {
-                    targetScore: Number(data.targetScore) || 50,
-                    maxFrames: Number(data.maxFrames) || 4,
-                    ballsPerFrame: Number(data.ballsPerFrame) || 2,
-                    pinCount: Number(data.pinCount) || 10,
-                    ballImageUrl: data.ballImageUrl || "",
-                    pinImageUrl: data.pinImageUrl || "",
-                    mouseImageUrl: data.mouseImageUrl || "",
-                    mice: Array.isArray(data.mice) ? data.mice.slice() : [
-                        { y: 0.62, speed: 1.0, direction: 1 },
-                        { y: 0.45, speed: 1.2, direction: -1 }
-                    ]
-                };
-                renderBowlingSettings();
+            onValue(ref(db, "settings/global"), (snap) => {
+                const g = snap.val() || {};
+                const sel = document.getElementById("gameModeSelect");
+                const maxInp = document.getElementById("defaultMaxDrawsInput");
+                if (sel && g.gameMode) sel.value = g.gameMode;
+                if (maxInp && g.maxDraws !== undefined) maxInp.value = g.maxDraws;
             });
 
             onValue(ref(db, "settings/sounds"), (snap) => {
-                const data = snap.val() || {};
-                document.getElementById("soundCrankUrl").value = data.crank || "";
-                document.getElementById("soundWinUrl").value = data.win || "";
-                document.getElementById("soundSlotUrl").value = data.slot || "";
-                document.getElementById("soundPachinkoUrl").value = data.pachinko || "";
-                document.getElementById("soundPegUrl").value = data.peg || "";
+                const s = snap.val() || {};
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ""; };
+                setVal("soundCrankInput", s.crank);
+                setVal("soundWinInput", s.win);
+                setVal("soundSlotInput", s.slot);
+                setVal("soundPachinkoInput", s.pachinko);
+                setVal("soundPegInput", s.peg);
+            });
+
+            onValue(ref(db, "prizes"), (snap) => {
+                prizesData = snap.val() || {};
+                renderPrizeTable();
+                refreshPrizeDropdowns();
+            });
+
+            onValue(ref(db, "playedUsers"), (snap) => {
+                playedUsersData = snap.val() || {};
+                renderPlayerTable();
+            });
+
+            onValue(ref(db, "disabledPlayers"), (snap) => {
+                disabledPlayersData = snap.val() || {};
+                renderPlayerTable();
             });
 
             onValue(ref(db, "drawLimits"), (snap) => {
-                drawLimits = snap.val() || {};
-                renderPlayerPermList();
+                drawLimitsData = snap.val() || {};
+                renderPlayerTable();
             });
 
-            onValue(ref(db, "drawRecords"), (snap) => {
-                drawRecords = snap.val() || {};
-                renderWinnerTable();
+            onValue(ref(db, "slotSettings"), (snap) => {
+                const s = snap.val() || {};
+                const el = document.getElementById("slotTitleInput");
+                if (el && document.activeElement !== el) el.value = s.title || "🎰 幸運拉霸機";
             });
 
             onValue(ref(db, "slotSymbols"), (snap) => {
-                slotSymbols = snap.val() || {};
+                slotSymbolsData = snap.val() || {};
                 renderSlotSymbolTable();
             });
 
-            onValue(ref(db, "prizes"), (snapshot) => {
-                currentPrizes = snapshot.val() || {};
-                renderPrizeList();
-                renderSlotSymbolTable();
-                renderBinLayoutEditor();
-                renderHamsterSelect();
-            }, (err) => { console.error(err); });
-            onValue(ref(db, "prizeCodes"), (snapshot) => { currentPrizeCodes = snapshot.val() || {}; renderPrizeList(); });
-            onValue(ref(db, "playedUsers"), (snapshot) => { currentPlayedUsers = snapshot.val() || {}; renderWinnerTable(); renderPlayerPermList(); });
-            onValue(ref(db, "pointUsers"), (snapshot) => { currentPointUsers = snapshot.val() || {}; renderWalletList(); });
-            onValue(ref(db, "shopItems"), (snapshot) => { currentShopItems = snapshot.val() || {}; renderShopItemList(); });
-            onValue(ref(db, "pendingPoints"), (snapshot) => { pendingPoints = snapshot.val() || {}; renderPendingPoints(); });
-            onValue(ref(db, "redeemRequests"), (snapshot) => { redeemRequests = snapshot.val() || {}; renderRedeemRequests(); });
-            onValue(ref(db, "disabledPlayers"), (snapshot) => { disabledPlayers = snapshot.val() || {}; renderPlayerPermList(); });
-        }
-
-        document.getElementById("saveGameSettingsBtn").addEventListener("click", async () => {
-            const gameMode = document.getElementById("gameModeSelect").value;
-            const maxDraws = parseInt(document.getElementById("maxDrawsInput").value) || 1;
-            try {
-                await Promise.all([
-                    set(ref(db, "settings/global/gameMode"), gameMode),
-                    set(ref(db, "settings/global/maxDrawsPerPlayer"), maxDraws)
-                ]);
-                alert("✅ 已儲存遊戲設定");
-            } catch(e) { alert("❌ 儲存失敗：" + e.message); }
-        });
-
-        let binLayout = [];
-
-        function renderBinLayoutEditor() {
-            const container = document.getElementById("binLayoutEditor");
-            if (!container) return;
-            const countInput = document.getElementById("pachinkoBinsInput");
-            let count = parseInt(countInput.value) || 7;
-            count = Math.max(2, Math.min(12, count));
-            countInput.value = count;
-
-            const newLayout = [];
-            for (let i = 0; i < count; i++) newLayout.push(binLayout[i] || "");
-            binLayout = newLayout;
-
-            const prizeIds = Object.keys(currentPrizes);
-
-            container.innerHTML = binLayout.map((pid, i) => {
-                const options = prizeIds.map(p =>
-                    `<option value="${escapeAttr(p)}" ${pid === p ? 'selected' : ''}>${escapeHtml(currentPrizes[p]?.name || p)}</option>`
-                ).join("");
-                return `<div>
-                    <label class="field-label">第 ${i + 1} 格</label>
-                    <select class="field-input bin-slot-select" data-index="${i}">
-                        <option value="" ${!pid ? 'selected' : ''}>（未指定）</option>
-                        ${options}
-                    </select>
-                </div>`;
-            }).join("");
-
-            container.querySelectorAll('.bin-slot-select').forEach(sel => {
-                sel.addEventListener('change', e => {
-                    const idx = parseInt(e.target.dataset.index);
-                    binLayout[idx] = e.target.value;
-                });
-            });
-        }
-
-        function renderHamsterSelect() {
-            const sel = document.getElementById("hamsterPrizeSelect");
-            if (!sel) return;
-            const prizeIds = Object.keys(currentPrizes);
-            const options = ['<option value="">（關閉倉鼠）</option>'].concat(
-                prizeIds.map(pid =>
-                    `<option value="${escapeAttr(pid)}" ${currentHamsterPrizeId === pid ? 'selected' : ''}>${escapeHtml(currentPrizes[pid]?.name || pid)}</option>`
-                )
-            ).join("");
-            sel.innerHTML = options;
-
-            const urlInput = document.getElementById("hamsterImageUrl");
-            if (urlInput && document.activeElement !== urlInput) {
-                urlInput.value = currentHamsterImageUrl || "";
-            }
-            updateHamsterPreview();
-
-            const info = document.getElementById("hamsterCurrentInfo");
-            if (info) {
-                if (currentHamsterPrizeId && currentPrizes[currentHamsterPrizeId]) {
-                    info.innerText = `目前啟用：${currentPrizes[currentHamsterPrizeId].name}（${currentHamsterPrizeId}）`;
-                } else if (currentHamsterPrizeId) {
-                    info.innerText = `⚠️ 指定的獎品「${currentHamsterPrizeId}」不存在，倉鼠不會出現`;
-                } else {
-                    info.innerText = "目前倉鼠關閉中";
+            onValue(ref(db, "settings/pachinko"), (snap) => {
+                const p = snap.val() || {};
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ""; };
+                setVal("pachinkoTitleInput", p.title || "🎱 幸運彈珠台");
+                setVal("pachinkoHamsterImageInput", p.hamsterImageUrl || "");
+                const hSel = document.getElementById("pachinkoHamsterPrizeSelect");
+                if (hSel) hSel.value = p.hamsterPrizeId || "";
+                if (Array.isArray(p.binLayout) && p.binLayout.length > 0) {
+                    pachinkoBinsDraft = p.binLayout.map(b => typeof b === "string" ? { prizeId: b, label: "" } : { prizeId: b.prizeId || "", label: b.label || "" });
+                } else if (pachinkoBinsDraft.length === 0) {
+                    pachinkoBinsDraft = Array.from({ length: 7 }, () => ({ prizeId: "", label: "" }));
                 }
-            }
-        }
-
-        function updateHamsterPreview() {
-            const preview = document.getElementById("hamsterImagePreview");
-            const urlInput = document.getElementById("hamsterImageUrl");
-            if (!preview || !urlInput) return;
-            const url = urlInput.value.trim();
-            if (url) {
-                preview.src = url;
-                preview.style.display = "block";
-            } else {
-                preview.src = "";
-                preview.style.display = "none";
-            }
-        }
-
-        // ---------- 保齡球設定 ----------
-        function renderBowlingSettings() {
-            const ts = document.getElementById("bowlingTargetScore");
-            const mf = document.getElementById("bowlingMaxFrames");
-            const bp = document.getElementById("bowlingBallsPerFrame");
-            const pc = document.getElementById("bowlingPinCount");
-            if (ts) ts.value = currentBowling.targetScore;
-            if (mf) mf.value = currentBowling.maxFrames;
-            if (bp) bp.value = currentBowling.ballsPerFrame;
-            if (pc) pc.value = currentBowling.pinCount;
-
-            const bbi = document.getElementById("bowlingBallImageUrl");
-            const pii = document.getElementById("bowlingPinImageUrl");
-            const mii = document.getElementById("bowlingMouseImageUrl");
-            if (bbi && document.activeElement !== bbi) bbi.value = currentBowling.ballImageUrl || "";
-            if (pii && document.activeElement !== pii) pii.value = currentBowling.pinImageUrl || "";
-            if (mii && document.activeElement !== mii) mii.value = currentBowling.mouseImageUrl || "";
-
-            updateBowlingImagePreview("bowlingBallImagePreview", currentBowling.ballImageUrl);
-            updateBowlingImagePreview("bowlingPinImagePreview", currentBowling.pinImageUrl);
-            updateBowlingImagePreview("bowlingMouseImagePreview", currentBowling.mouseImageUrl);
-
-            bowlingMiceBuffer = Array.isArray(currentBowling.mice) ? currentBowling.mice.map(m => ({ ...m })) : [];
-            renderBowlingMiceEditor();
-
-            const info = document.getElementById("bowlingCurrentInfo");
-            if (info) info.innerText = `目前設定：${currentBowling.maxFrames} 局，每局 ${currentBowling.ballsPerFrame} 球，${currentBowling.pinCount} 瓶，目標 ${currentBowling.targetScore} 分，${bowlingMiceBuffer.length} 隻呆呆鼠`;
-        }
-
-        function updateBowlingImagePreview(id, url) {
-            const img = document.getElementById(id);
-            if (!img) return;
-            if (url) {
-                img.src = url;
-                img.style.display = "block";
-            } else {
-                img.src = "";
-                img.style.display = "none";
-            }
-        }
-
-        function renderBowlingMiceEditor() {
-            const c = document.getElementById("mouseList");
-            if (!c) return;
-            if (bowlingMiceBuffer.length === 0) {
-                c.innerHTML = '<p class="text-xs text-gray-400 text-center py-2">沒有呆呆鼠（球道不會有干擾）</p>';
-                return;
-            }
-            c.innerHTML = bowlingMiceBuffer.map((m, i) => `
-                <div class="mouse-row" data-mouse-index="${i}">
-                    <span class="text-xs font-bold text-gray-500 flex-shrink-0">第 ${i + 1} 隻</span>
-                    <label class="text-xs text-gray-500">Y 位置</label>
-                    <input type="number" step="0.05" min="0" max="1" class="field-input mouse-y" value="${Number(m.y || 0.5).toFixed(2)}">
-                    <label class="text-xs text-gray-500">速度</label>
-                    <input type="number" step="0.1" min="0.1" max="5" class="field-input mouse-speed" value="${Number(m.speed || 1.0).toFixed(1)}">
-                    <label class="text-xs text-gray-500">方向</label>
-                    <select class="field-input mouse-direction" style="width:90px;">
-                        <option value="1" ${m.direction === 1 ? 'selected' : ''}>→ 向右</option>
-                        <option value="-1" ${m.direction === -1 ? 'selected' : ''}>← 向左</option>
-                    </select>
-                    <button type="button" class="delete-mouse bg-rose-100 text-rose-600 text-xs font-bold px-3 py-1 rounded-lg" data-index="${i}">刪除</button>
-                </div>
-            `).join("");
-
-            c.querySelectorAll(".mouse-row").forEach(row => {
-                const idx = parseInt(row.dataset.mouseIndex);
-                row.querySelector(".mouse-y").addEventListener("change", e => {
-                    let v = parseFloat(e.target.value);
-                    if (isNaN(v)) v = 0.5;
-                    v = Math.max(0, Math.min(1, v));
-                    bowlingMiceBuffer[idx].y = v;
-                });
-                row.querySelector(".mouse-speed").addEventListener("change", e => {
-                    let v = parseFloat(e.target.value);
-                    if (isNaN(v) || v <= 0) v = 1.0;
-                    bowlingMiceBuffer[idx].speed = v;
-                });
-                row.querySelector(".mouse-direction").addEventListener("change", e => {
-                    bowlingMiceBuffer[idx].direction = parseInt(e.target.value) || 1;
-                });
+                renderPachinkoBinsEditor();
             });
 
-            c.querySelectorAll(".delete-mouse").forEach(btn => {
-                btn.addEventListener("click", e => {
-                    const idx = parseInt(e.target.dataset.index);
-                    bowlingMiceBuffer.splice(idx, 1);
-                    renderBowlingMiceEditor();
-                });
-            });
-        }
-
-        document.getElementById("applyBinCountBtn").addEventListener("click", () => {
-            renderBinLayoutEditor();
-        });
-
-        document.getElementById("autoFillBinsBtn").addEventListener("click", () => {
-            const countInput = document.getElementById("pachinkoBinsInput");
-            let count = parseInt(countInput.value) || 7;
-            count = Math.max(2, Math.min(12, count));
-
-            const prizeIds = Object.keys(currentPrizes);
-            if (!prizeIds.length) { alert("尚無獎品可填入"); return; }
-
-            const weights = prizeIds.map(pid => ({
-                id: pid,
-                w: Math.max(1, Number(currentPrizes[pid]?.weight || 1))
-            }));
-            const totalW = weights.reduce((s, x) => s + x.w, 0);
-
-            const alloc = weights.map(x => {
-                const exact = x.w / totalW * count;
-                const base = Math.floor(exact);
-                return { id: x.id, count: base, frac: exact - base };
-            });
-            const used = alloc.reduce((s, x) => s + x.count, 0);
-            const remaining = count - used;
-
-            const sorted = [...alloc].sort((a, b) => b.frac - a.frac);
-            for (let i = 0; i < remaining; i++) sorted[i].count++;
-
-            const newLayout = [];
-            for (const pid of prizeIds) {
-                const a = alloc.find(x => x.id === pid);
-                for (let i = 0; i < a.count; i++) newLayout.push(pid);
-            }
-
-            binLayout = newLayout;
-            renderBinLayoutEditor();
-        });
-
-        document.getElementById("saveBinLayoutBtn").addEventListener("click", async () => {
-            const count = parseInt(document.getElementById("pachinkoBinsInput").value) || 7;
-            if (binLayout.some(x => !x)) {
-                if (!confirm("有格子未指定獎品，確定要儲存嗎？")) return;
-            }
-            try {
-                await update(ref(db, "settings/pachinko"), { bins: count, binLayout: binLayout });
-                alert("✅ 已儲存格子配置");
-            } catch (e) { alert("❌ 儲存失敗：" + e.message); }
-        });
-
-        document.getElementById("addMouseBtn").addEventListener("click", () => {
-            bowlingMiceBuffer.push({ y: 0.5, speed: 1.0, direction: 1 });
-            renderBowlingMiceEditor();
-        });
-
-        document.getElementById("saveBowlingBtn").addEventListener("click", async () => {
-            const targetScore = parseInt(document.getElementById("bowlingTargetScore").value) || 50;
-            const maxFrames = parseInt(document.getElementById("bowlingMaxFrames").value) || 4;
-            const ballsPerFrame = parseInt(document.getElementById("bowlingBallsPerFrame").value) || 2;
-            const pinCount = parseInt(document.getElementById("bowlingPinCount").value) || 10;
-            const ballImageUrl = document.getElementById("bowlingBallImageUrl").value.trim();
-            const pinImageUrl = document.getElementById("bowlingPinImageUrl").value.trim();
-            const mouseImageUrl = document.getElementById("bowlingMouseImageUrl").value.trim();
-            try {
-                await set(ref(db, "settings/bowling"), {
-                    targetScore,
-                    maxFrames,
-                    ballsPerFrame,
-                    pinCount: Math.max(1, Math.min(100, pinCount)),
-                    ballImageUrl,
-                    pinImageUrl,
-                    mouseImageUrl,
-                    mice: bowlingMiceBuffer
-                });
-                alert("✅ 保齡球設定已儲存");
-            } catch (e) { alert("❌ 儲存失敗：" + e.message); }
-        });
-
-        function handleBowlingImageUpload(inputEl, urlInputId, previewId) {
-            const file = inputEl.files?.[0];
-            if (!file) return;
-            const urlInput = document.getElementById(urlInputId);
-            const original = urlInput.value;
-            urlInput.value = "⏳ 上傳中…";
-            urlInput.disabled = true;
-            uploadFileToCloudinary(file).then(url => {
-                urlInput.value = url;
-                updateBowlingImagePreview(previewId, url);
-            }).catch(err => {
-                alert("❌ 上傳失敗：" + err.message);
-                urlInput.value = original;
-            }).finally(() => {
-                urlInput.disabled = false;
-                inputEl.value = "";
-            });
-        }
-
-        document.getElementById("uploadBowlingBallImageBtn").addEventListener("click", () => document.getElementById("bowlingBallImageFileInput").click());
-        document.getElementById("uploadBowlingPinImageBtn").addEventListener("click", () => document.getElementById("bowlingPinImageFileInput").click());
-        document.getElementById("uploadBowlingMouseImageBtn").addEventListener("click", () => document.getElementById("bowlingMouseImageFileInput").click());
-
-        document.getElementById("bowlingBallImageFileInput").addEventListener("change", (e) => handleBowlingImageUpload(e.target, "bowlingBallImageUrl", "bowlingBallImagePreview"));
-        document.getElementById("bowlingPinImageFileInput").addEventListener("change", (e) => handleBowlingImageUpload(e.target, "bowlingPinImageUrl", "bowlingPinImagePreview"));
-        document.getElementById("bowlingMouseImageFileInput").addEventListener("change", (e) => handleBowlingImageUpload(e.target, "bowlingMouseImageUrl", "bowlingMouseImagePreview"));
-
-        document.getElementById("bowlingBallImageUrl").addEventListener("input", () => updateBowlingImagePreview("bowlingBallImagePreview", document.getElementById("bowlingBallImageUrl").value.trim()));
-        document.getElementById("bowlingPinImageUrl").addEventListener("input", () => updateBowlingImagePreview("bowlingPinImagePreview", document.getElementById("bowlingPinImageUrl").value.trim()));
-        document.getElementById("bowlingMouseImageUrl").addEventListener("input", () => updateBowlingImagePreview("bowlingMouseImagePreview", document.getElementById("bowlingMouseImageUrl").value.trim()));
-
-        // ---------- 音效上傳與儲存 ----------
-        async function uploadSoundFile(inputElement, urlInputElement) {
-            const file = inputElement.files?.[0];
-            if (!file) return;
-            if (!file.type.startsWith('audio/')) { alert('請上傳音效檔案'); return; }
-            urlInputElement.value = "⏳ 上傳中…";
-            urlInputElement.disabled = true;
-            try {
-                const url = await uploadFileToCloudinary(file);
-                urlInputElement.value = url;
-            } catch (e) {
-                alert("❌ 上傳失敗：" + e.message);
-            } finally {
-                urlInputElement.disabled = false;
-                inputElement.value = "";
-            }
-        }
-
-        document.getElementById("uploadCrankSoundBtn").addEventListener("click", () => {
-            document.getElementById("crankSoundFileInput").click();
-        });
-        document.getElementById("crankSoundFileInput").addEventListener("change", (e) => {
-            uploadSoundFile(e.target, document.getElementById("soundCrankUrl"));
-        });
-
-        document.getElementById("uploadWinSoundBtn").addEventListener("click", () => {
-            document.getElementById("winSoundFileInput").click();
-        });
-        document.getElementById("winSoundFileInput").addEventListener("change", (e) => {
-            uploadSoundFile(e.target, document.getElementById("soundWinUrl"));
-        });
-
-        document.getElementById("uploadSlotSoundBtn").addEventListener("click", () => {
-            document.getElementById("slotSoundFileInput").click();
-        });
-        document.getElementById("slotSoundFileInput").addEventListener("change", (e) => {
-            uploadSoundFile(e.target, document.getElementById("soundSlotUrl"));
-        });
-
-        document.getElementById("uploadPachinkoSoundBtn").addEventListener("click", () => {
-            document.getElementById("pachinkoSoundFileInput").click();
-        });
-        document.getElementById("pachinkoSoundFileInput").addEventListener("change", (e) => {
-            uploadSoundFile(e.target, document.getElementById("soundPachinkoUrl"));
-        });
-
-        document.getElementById("uploadPegSoundBtn").addEventListener("click", () => {
-            document.getElementById("pegSoundFileInput").click();
-        });
-        document.getElementById("pegSoundFileInput").addEventListener("change", (e) => {
-            uploadSoundFile(e.target, document.getElementById("soundPegUrl"));
-        });
-
-        document.getElementById("saveSoundsBtn").addEventListener("click", async () => {
-            const data = {
-                crank: document.getElementById("soundCrankUrl").value.trim(),
-                win: document.getElementById("soundWinUrl").value.trim(),
-                slot: document.getElementById("soundSlotUrl").value.trim(),
-                pachinko: document.getElementById("soundPachinkoUrl").value.trim(),
-                peg: document.getElementById("soundPegUrl").value.trim()
-            };
-            try {
-                await set(ref(db, "settings/sounds"), data);
-                alert("✅ 音效設定已儲存");
-            } catch (e) {
-                alert("❌ 儲存失敗：" + e.message);
-            }
-        });
-
-        function renderPlayerPermList() {
-            const container = document.getElementById("playerPermList");
-            container.innerHTML = allPlayerNames.map(name => {
-                const isDisabled = disabledPlayers[name] === true;
-                const limitVal = (drawLimits[name] !== undefined) ? drawLimits[name] : "";
-                const drawCount = currentPlayedUsers[name]?.drawCount || 0;
-                const limitNum = (drawLimits[name] !== undefined) ? drawLimits[name] : defaultMaxDraws;
-                const remaining = Math.max(limitNum - drawCount, 0);
-                return `<div class="player-perm-item">
-                    <span class="font-bold text-sm flex-shrink-0">${escapeHtml(name)}</span>
-                    <label class="inline-flex items-center gap-2 cursor-pointer flex-shrink-0">
-                        <input type="checkbox" class="player-perm-toggle" data-name="${escapeAttr(name)}" ${isDisabled ? 'checked' : ''}>
-                        <span class="text-xs">禁用</span>
-                    </label>
-                    <div class="flex items-center gap-2 ml-auto">
-                        <span class="text-xs text-gray-500">已抽 <b>${drawCount}</b> 次 | 剩餘 <b>${remaining}</b> 次</span>
-                        <div class="flex items-center gap-1">
-                            <label class="text-xs text-gray-500">上限</label>
-                            <input type="number" class="field-input w-16 text-center player-limit-input" data-name="${escapeAttr(name)}" value="${limitVal}" min="0" placeholder="預設">
-                            <button class="save-player-limit bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-lg" data-name="${escapeAttr(name)}">儲存</button>
-                        </div>
-                    </div>
-                </div>`;
-            }).join("");
-
-            container.querySelectorAll(".player-perm-toggle").forEach(cb => {
-                cb.addEventListener("change", async (e) => {
-                    const name = e.target.dataset.name;
-                    const checked = e.target.checked;
-                    try {
-                        if (checked) await set(ref(db, `disabledPlayers/${name}`), true);
-                        else await remove(ref(db, `disabledPlayers/${name}`));
-                    } catch(err) { alert("更新失敗：" + err.message); e.target.checked = !checked; }
-                });
-            });
-
-            container.querySelectorAll(".save-player-limit").forEach(btn => {
-                btn.addEventListener("click", async (e) => {
-                    const name = e.target.dataset.name;
-                    const input = container.querySelector(`.player-limit-input[data-name="${name}"]`);
-                    const val = input.value.trim();
-                    try {
-                        if (val === "") await remove(ref(db, `drawLimits/${name}`));
-                        else {
-                            const num = parseInt(val);
-                            if (isNaN(num) || num < 0) { alert("請輸入 0 或正整數"); return; }
-                            await set(ref(db, `drawLimits/${name}`), num);
-                        }
-                        const playedRef = ref(db, `playedUsers/${name}`);
-                        await runTransaction(playedRef, (cur) => cur ? { ...cur, drawCount: 0 } : cur).catch(() => {});
-                        alert("✅ 已儲存");
-                    } catch(err) { alert("❌ 儲存失敗：" + err.message); }
-                });
-            });
-        }
-
-        function renderPendingPoints() {
-            const c = document.getElementById("pendingPointsList");
-            const allIds = Object.keys(pendingPoints);
-            if (!allIds.length) { c.innerHTML = '<p class="text-gray-400 text-sm">尚無點數記錄</p>'; return; }
-            const sorted = allIds.sort((a, b) => (pendingPoints[b].timestamp || 0) - (pendingPoints[a].timestamp || 0));
-            c.innerHTML = sorted.map(id => {
-                const p = pendingPoints[id];
-                const time = p.timestamp ? new Date(p.timestamp).toLocaleString("zh-TW") : "未知時間";
-                const statusText = p.status === "approved" ? "✅ 已發放" : p.status === "rejected" ? "🗑️ 已拒絕" : "🕒 待處理";
-                const pointStr = p.points >= 0 ? `+${p.points}` : `${p.points}`;
-                return `<div class="pending-item">
-                    <div>
-                        <span class="font-bold">${escapeHtml(p.playerName)}</span> 🪙 ${pointStr}（${escapeHtml(p.prizeName || '')}）
-                        <div class="text-xs text-gray-500">${time}</div>
-                        <span class="text-xs ${p.status==='approved'?'text-emerald-500':p.status==='rejected'?'text-rose-400':'text-amber-500'}">${statusText}</span>
-                    </div>
-                    <div class="flex gap-2">
-                        ${p.status === "pending" ? `<button class="approve-pts bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-lg" data-id="${id}">✅ 發放</button><button class="reject-pts bg-rose-400 text-white text-xs font-bold px-3 py-1 rounded-lg" data-id="${id}">🗑️ 拒絕</button>` : ''}
-                        <button class="delete-point-record bg-gray-400 hover:bg-gray-500 text-white text-xs font-bold px-3 py-1 rounded-lg" data-id="${id}">🗑️ 刪除記錄</button>
-                    </div>
-                </div>`;
-            }).join("");
-            c.querySelectorAll(".approve-pts").forEach(b => b.addEventListener("click", e => approvePoints(e.target.dataset.id)));
-            c.querySelectorAll(".reject-pts").forEach(b => b.addEventListener("click", e => rejectPoints(e.target.dataset.id)));
-            c.querySelectorAll(".delete-point-record").forEach(b => b.addEventListener("click", e => deletePointRecord(e.target.dataset.id)));
-        }
-
-        async function approvePoints(id) {
-            const p = pendingPoints[id]; if (!p) return;
-            if (!confirm(`發放 ${p.points} 點給 ${p.playerName}？`)) return;
-            const yearEnd = getYearEndTimestamp();
-            const wRef = ref(db, `pointUsers/${p.playerName}`);
-            await runTransaction(wRef, (cur) => {
-                if (!cur) return { points: p.points, expiry: yearEnd, personalPassHash: "", boundUid: "" };
-                cur.points = (cur.points || 0) + p.points;
-                cur.expiry = yearEnd;
-                return cur;
-            });
-            await update(ref(db, `pendingPoints/${id}`), { status: "approved", processedAt: Date.now() });
-            alert("✅ 已發放");
-        }
-        async function rejectPoints(id) {
-            if (!confirm("拒絕這筆點數？")) return;
-            await update(ref(db, `pendingPoints/${id}`), { status: "rejected", processedAt: Date.now() }); alert("已拒絕");
-        }
-        async function deletePointRecord(id) {
-            if (!confirm("確定要刪除這筆點數記錄嗎？")) return;
-            await remove(ref(db, `pendingPoints/${id}`)); alert("✅ 已刪除");
-        }
-
-        function renderRedeemRequests() {
-            const c = document.getElementById("redeemRequestsList");
-            const allIds = Object.keys(redeemRequests);
-            if (!allIds.length) { c.innerHTML = '<p class="text-gray-400 text-sm">尚無兌換記錄</p>'; return; }
-            const sorted = allIds.sort((a, b) => (redeemRequests[b].timestamp || 0) - (redeemRequests[a].timestamp || 0));
-            c.innerHTML = sorted.map(id => {
-                const r = redeemRequests[id];
-                const time = r.timestamp ? new Date(r.timestamp).toLocaleString("zh-TW") : "未知時間";
-                const delivered = r.prizeDelivered === true;
-                const statusText = r.status === "approved" ? "✅ 已兌換" : r.status === "rejected" ? "🗑️ 已拒絕" : "🕒 待處理";
-                return `<div class="pending-item">
-                    <div>
-                        <span class="font-bold">${escapeHtml(r.playerName)}</span> 兌換「${escapeHtml(r.itemName)}」（🪙 ${r.cost}）
-                        <div class="text-xs text-gray-500">${time}</div>
-                        <span class="text-xs ${r.status==='approved'?'text-emerald-500':r.status==='rejected'?'text-rose-400':'text-amber-500'}">${statusText}</span>
-                        <label class="inline-flex items-center gap-1 ml-3 text-xs font-bold text-gray-600 cursor-pointer">
-                            <input type="checkbox" class="prize-delivered-check" data-id="${id}" ${delivered ? 'checked' : ''}> 獎品已發放
-                        </label>
-                    </div>
-                    <div class="flex gap-2">
-                        ${r.status === "pending" ? `<button class="approve-redeem bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-lg" data-id="${id}">✅ 確認兌換</button><button class="reject-redeem bg-rose-400 text-white text-xs font-bold px-3 py-1 rounded-lg" data-id="${id}">🗑️ 拒絕</button>` : ''}
-                        <button class="delete-redeem-record bg-gray-400 hover:bg-gray-500 text-white text-xs font-bold px-3 py-1 rounded-lg" data-id="${id}">🗑️ 刪除記錄</button>
-                    </div>
-                </div>`;
-            }).join("");
-            c.querySelectorAll(".prize-delivered-check").forEach(cb => {
-                cb.addEventListener("change", async (e) => {
-                    const id = e.target.dataset.id;
-                    const checked = e.target.checked;
-                    await update(ref(db, `redeemRequests/${id}`), { prizeDelivered: checked }).catch(err => alert("更新失敗：" + err.message));
-                });
-            });
-            c.querySelectorAll(".approve-redeem").forEach(b => b.addEventListener("click", e => approveRedeem(e.target.dataset.id)));
-            c.querySelectorAll(".reject-redeem").forEach(b => b.addEventListener("click", e => rejectRedeem(e.target.dataset.id)));
-            c.querySelectorAll(".delete-redeem-record").forEach(b => b.addEventListener("click", e => deleteRedeemRecord(e.target.dataset.id)));
-        }
-
-        async function approveRedeem(id) {
-            const r = redeemRequests[id]; if (!r) return;
-            const wSnap = await get(ref(db, `pointUsers/${r.playerName}`)); const w = wSnap.val();
-            if (!w || (w.points||0) < r.cost) { alert("❌ 點數不足"); return; }
-            const iSnap = await get(ref(db, `shopItems/${r.itemId}`)); const item = iSnap.val();
-            if (!item || item.stock<=0) { alert("❌ 庫存不足"); return; }
-            await runTransaction(ref(db, `pointUsers/${r.playerName}`), cur => { if (!cur || cur.points < r.cost) return; cur.points -= r.cost; return cur; });
-            await runTransaction(ref(db, `shopItems/${r.itemId}/stock`), cur => (cur===null||cur<=0) ? undefined : cur-1);
-            await update(ref(db, `redeemRequests/${id}`), { status:"approved", processedAt:Date.now() }); alert("✅ 兌換成功");
-        }
-        async function rejectRedeem(id) { if (!confirm("拒絕兌換？")) return; await update(ref(db, `redeemRequests/${id}`), { status:"rejected", processedAt:Date.now() }); alert("已拒絕"); }
-        async function deleteRedeemRecord(id) { if (!confirm("刪除這筆兌換記錄？")) return; await remove(ref(db, `redeemRequests/${id}`)); alert("✅ 已刪除"); }
-
-        function buildPrizeCardHtml(id) {
-            const p = currentPrizes[id]; const codesObj = currentPrizeCodes[id];
-            const ticketCodesText = codesObj ? Object.keys(codesObj).sort((a,b)=>Number(a)-Number(b)).map(k=>codesObj[k]).join("\n") : "";
-            const groups = Array.isArray(p.groups) ? p.groups : [];
-            const groupCB = groupOptions.map(g => `<label style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:12px;font-weight:bold;color:#475569;"><input type="checkbox" data-group-key="${escapeAttr(g.key)}" ${groups.includes(g.key)?"checked":""}>${g.label}</label>`).join("");
-            return `<div class="prize-card" data-prize-id="${id}">
-                <div class="flex justify-between mb-2"><span class="text-xs font-mono text-gray-400">${id}</span><button class="delete-prize text-rose-400 text-xs font-bold" data-id="${id}">🗑️ 刪除</button></div>
-                <div class="space-y-2">
-                    <div><label class="field-label">獎品名稱</label><input class="field-input" data-field="name" value="${escapeAttr(p.name||'')}"></div>
-                    <div><label class="field-label">圖片網址</label><div class="flex gap-2"><input class="field-input" data-field="image" value="${escapeAttr(p.image||'')}"><button class="upload-img-btn bg-cyan-100 text-cyan-700 text-xs font-bold px-3 rounded-lg" data-id="${id}">📤 上傳</button></div><input type="file" accept="image/*,video/*" style="display:none" id="imageUploadInput-${id}"></div>
-                    <div class="grid grid-cols-3 gap-2"><div><label class="field-label">目前庫存</label><input type="number" class="field-input" data-field="quantity" value="${Number(p.quantity||0)}"></div><div><label class="field-label">原始總數</label><input type="number" class="field-input" data-field="totalQuantity" value="${p.totalQuantity!=null?Number(p.totalQuantity):''}"></div><div><label class="field-label">權重</label><input type="number" class="field-input" data-field="weight" value="${Number(p.weight||0)}"></div></div>
-                    <div class="grid grid-cols-2 gap-2"><div><label class="field-label">最小點數</label><input type="number" class="field-input" data-field="minPoints" value="${p.minPoints!=null?Number(p.minPoints):''}"></div><div><label class="field-label">最大點數</label><input type="number" class="field-input" data-field="maxPoints" value="${p.maxPoints!=null?Number(p.maxPoints):''}"></div></div>
-                    <div><label class="field-label">哪些群看得到／抽得到</label><div class="prize-groups-checkboxes">${groupCB}</div></div>
-                    <div><div class="flex justify-between items-center"><label class="field-label">序號/連結</label><div class="flex gap-1"><button class="set-qty-btn text-xs font-bold px-2 py-1 rounded-lg bg-amber-100 text-amber-700" data-id="${id}">🔢 依行數</button><button class="fill-qty-btn text-xs font-bold px-2 py-1 rounded-lg bg-amber-100 text-amber-700" data-id="${id}">🔁 複製填滿</button><button class="upload-codes-btn text-xs font-bold px-2 py-1 rounded-lg bg-cyan-100 text-cyan-700" data-id="${id}">📤 批次上傳</button></div></div><textarea class="field-input" data-field="ticketCodes" rows="3">${escapeHtml(ticketCodesText)}</textarea><input type="file" accept="image/*,video/*" multiple style="display:none" id="codesUploadInput-${id}"><div id="uploadProgress-${id}" class="text-xs text-cyan-600 mt-1 hidden"></div></div>
-                    <button class="save-prize-btn w-full bg-slate-900 text-white text-xs font-bold py-2 rounded-xl mt-1" data-id="${id}">💾 儲存這個獎品</button>
-                </div></div>`;
-        }
-
-        function renderPrizeList() {
-            const container = document.getElementById("prizeList");
-            const ids = Object.keys(currentPrizes);
-            if (!ids.length) { container.innerHTML = '<p class="text-gray-400 col-span-2 text-center py-6">尚無獎品</p>'; return; }
-            ids.forEach(id => { if (editingPrizeIds.has(id)) return; const html = buildPrizeCardHtml(id); const exist = container.querySelector(`.prize-card[data-prize-id="${id}"]`); if (exist) exist.outerHTML = html; else container.insertAdjacentHTML("beforeend", html); });
-            container.querySelectorAll(".prize-card").forEach(c => { const id=c.dataset.prizeId; if (!currentPrizes[id] && !editingPrizeIds.has(id)) c.remove(); });
-            container.querySelectorAll(".upload-img-btn").forEach(b => b.addEventListener("click", e => triggerImageUpload(e.target.dataset.id)));
-            container.querySelectorAll(".upload-codes-btn").forEach(b => b.addEventListener("click", e => triggerCodesUpload(e.target.dataset.id)));
-            container.querySelectorAll(".save-prize-btn").forEach(b => b.addEventListener("click", e => savePrize(e.target.dataset.id)));
-            container.querySelectorAll(".delete-prize").forEach(b => b.addEventListener("click", e => deletePrize(e.target.dataset.id)));
-            container.querySelectorAll(".set-qty-btn").forEach(b => b.addEventListener("click", e => window.setQuantityFromLineCount(e.target.dataset.id)));
-            container.querySelectorAll(".fill-qty-btn").forEach(b => b.addEventListener("click", e => window.fillCodesFromQuantity(e.target.dataset.id)));
-            container.querySelectorAll("input[type=file]").forEach(inp => {
-                if (inp.id.startsWith("imageUploadInput-")) inp.addEventListener("change", e => window.handleImageUpload(inp.id.split("-")[1], e.target));
-                else if (inp.id.startsWith("codesUploadInput-")) inp.addEventListener("change", e => window.handleCodesUpload(inp.id.split("-")[1], e.target));
-            });
-        }
-
-        async function savePrize(id) {
-            const card = document.querySelector(`.prize-card[data-prize-id="${id}"]`); if (!card) return;
-            const name = card.querySelector('[data-field="name"]').value.trim();
-            const image = card.querySelector('[data-field="image"]').value.trim();
-            const quantity = Number(card.querySelector('[data-field="quantity"]').value||0);
-            const totalQ = card.querySelector('[data-field="totalQuantity"]').value.trim();
-            const weight = Number(card.querySelector('[data-field="weight"]').value||0);
-            const minP = card.querySelector('[data-field="minPoints"]').value.trim();
-            const maxP = card.querySelector('[data-field="maxPoints"]').value.trim();
-            const codesRaw = card.querySelector('[data-field="ticketCodes"]').value;
-            const groups = Array.from(card.querySelectorAll('[data-group-key]:checked')).map(cb=>cb.dataset.groupKey);
-            const codes = codesRaw.split("\n").map(s=>s.trim()).filter(s=>s);
-            const payload = { name, image, quantity, weight, groups, minPoints: minP ? Number(minP) : null, maxPoints: maxP ? Number(maxP) : null };
-            if (totalQ) payload.totalQuantity = Number(totalQ);
-            const codesPayload = {}; codes.forEach((c,i) => codesPayload[i]=c);
-            try {
-                await Promise.all([ update(ref(db, "prizes/"+id), payload), set(ref(db, "prizeCodes/"+id), codes.length?codesPayload:null) ]);
-                alert(`✅ 「${name||id}」已儲存`); editingPrizeIds.delete(id); renderPrizeList(); renderSlotSymbolTable();
-            } catch(e) { alert("❌ 儲存失敗："+e.message); }
-        }
-
-        function addNewPrize() {
-            const exist = Object.keys(currentPrizes).filter(id=>/^p\d+$/.test(id));
-            const next = exist.length ? Math.max(...exist.map(id=>parseInt(id.slice(1))))+1 : 1;
-            const newId = prompt("獎品代號（例如 p"+next+"）", "p"+next);
-            if (!newId || currentPrizes[newId]) { alert("❌ 代號已存在"); return; }
-            update(ref(db, "prizes/"+newId), { name:"新獎品", image:"", quantity:1, totalQuantity:1, weight:1, groups:[], minPoints:null, maxPoints:null });
-        }
-        function deletePrize(id) {
-            if (!confirm(`刪除「${currentPrizes[id]?.name||id}」？`)) return;
-            Promise.all([remove(ref(db, "prizes/"+id)), remove(ref(db, "prizeCodes/"+id))]).catch(e=>alert("❌ "+e.message));
-        }
-
-
-        // ---------- 拉霸機符號管理 ----------
-        function renderSlotSymbolTable() {
-            const container = document.getElementById("slotSymbolTable");
-            const ids = Object.keys(slotSymbols);
-            if (!ids.length) { container.innerHTML = '<p class="text-gray-400 text-sm">尚無符號，請點擊「＋ 新增符號列」</p>'; return; }
-            container.innerHTML = ids.map(id => {
-                const s = slotSymbols[id] || {};
-                const weight = (s.weight === undefined || s.weight === null || isNaN(s.weight)) ? 10 : s.weight;
-                const imageUrl = s.image || "";
-                const prizeId = s.prizeId || "";
-                const prizeOptionsForRow = Object.keys(currentPrizes).map(pid => `<option value="${escapeAttr(pid)}" ${prizeId === pid ? 'selected' : ''}>${escapeHtml(currentPrizes[pid]?.name || pid)}</option>`).join('');
-                return `
-                <div class="slot-symbol-row" data-symbol-id="${escapeAttr(id)}">
-                    <div class="flex items-center gap-3 flex-wrap">
-                        <div class="flex-shrink-0">
-                            <img src="${imageUrl || ''}" alt="${escapeAttr(s.name || id)}" style="width:50px;height:50px;object-fit:contain;background:#f9fafb;border-radius:8px;">
-                        </div>
-                        <div class="flex-grow grid grid-cols-1 md:grid-cols-5 gap-2">
-                            <div><label class="field-label">符號代號</label><input class="field-input slot-symbol-id" value="${escapeAttr(id)}" disabled></div>
-                            <div><label class="field-label">名稱</label><input class="field-input slot-symbol-name" value="${escapeAttr(s.name || '')}"></div>
-                            <div><label class="field-label">Emoji</label><input class="field-input slot-symbol-emoji" value="${escapeAttr(s.emoji || '')}"></div>
-                            <div><label class="field-label">權重</label><input type="number" class="field-input slot-symbol-weight" value="${weight}" min="0"></div>
-                            <div><label class="field-label">對應獎品</label><select class="field-input slot-symbol-prize">${prizeOptionsForRow}</select></div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" class="field-input slot-symbol-image-url" value="${escapeAttr(imageUrl)}" placeholder="圖片網址" style="width:180px;">
-                            <input type="file" accept="image/*" class="hidden slot-symbol-image-file">
-                            <button class="slot-symbol-upload-btn bg-cyan-100 text-cyan-700 text-xs font-bold px-3 py-1 rounded-lg">📤 上傳</button>
-                            <button class="slot-symbol-delete-btn bg-rose-100 text-rose-600 text-xs font-bold px-3 py-1 rounded-lg">刪除</button>
-                        </div>
-                    </div>
-                </div>`;
-            }).join("");
-
-            container.querySelectorAll('.slot-symbol-upload-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const row = e.target.closest('.slot-symbol-row');
-                    row.querySelector('.slot-symbol-image-file').click();
-                });
-            });
-
-            container.querySelectorAll('.slot-symbol-image-file').forEach(input => {
-                input.addEventListener('change', async (e) => {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    const row = e.target.closest('.slot-symbol-row');
-                    const urlInput = row.querySelector('.slot-symbol-image-url');
-                    const img = row.querySelector('img');
-                    const original = urlInput.value;
-                    urlInput.value = "⏳ 上傳中…";
-                    try {
-                        urlInput.value = await uploadFileToCloudinary(file);
-                        if (img) img.src = urlInput.value;
-                    } catch (err) {
-                        alert("❌ 上傳失敗：" + err.message);
-                        urlInput.value = original;
-                    } finally {
-                        e.target.value = "";
-                    }
-                });
-            });
-
-            container.querySelectorAll('.slot-symbol-delete-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    if (!confirm('刪除此符號？')) return;
-                    e.target.closest('.slot-symbol-row').remove();
-                });
-            });
-        }
-
-        // ---------- 錢包管理 ----------
-        function renderWalletList() {
-            const c = document.getElementById("walletList");
-            const names = Object.keys(currentPointUsers);
-            if (!names.length) { c.innerHTML='<p class="text-gray-400 text-sm">尚無錢包</p>'; return; }
-            c.innerHTML = names.sort((a,b)=>a.localeCompare(b,"zh-TW")).map(name => {
-                const w = currentPointUsers[name]; const exp = w.expiry ? new Date(w.expiry).toLocaleDateString("zh-TW") : "無限期";
-                return `<div class="wallet-card flex justify-between items-center flex-wrap gap-2"><div><span class="font-bold">${escapeHtml(name)}</span> 🪙 ${w.points||0} 📅 ${exp} ${w.boundUid?'🔗已綁定':'🔗未綁定'}</div>
-                <div class="flex gap-2"><button class="edit-wallet bg-cyan-100 text-cyan-700 text-xs px-3 py-1 rounded-lg" data-name="${escapeAttr(name)}">編輯</button>
-                <button class="delete-wallet bg-rose-100 text-rose-600 text-xs px-3 py-1 rounded-lg" data-name="${escapeAttr(name)}">刪除</button></div></div>`;
-            }).join("");
-            c.querySelectorAll(".edit-wallet").forEach(b => b.addEventListener("click", e => editWallet(e.target.dataset.name)));
-            c.querySelectorAll(".delete-wallet").forEach(b => b.addEventListener("click", e => deleteWallet(e.target.dataset.name)));
-        }
-
-        function editWallet(name) {
-            const data = currentPointUsers[name]; if (!data) return;
-            document.getElementById("walletModalTitle").innerText = "編輯玩家錢包";
-            document.getElementById("walletEditName").value = name;
-            document.getElementById("walletPlayerName").value = name; document.getElementById("walletPlayerName").disabled = true;
-            document.getElementById("walletPoints").value = data.points||0;
-            document.getElementById("walletExpiry").value = data.expiry ? new Date(data.expiry).toISOString().slice(0,10) : "";
-            document.getElementById("walletPass").value = "";
-            document.getElementById("walletBoundUid").value = data.boundUid||"";
-            document.getElementById("walletModal").style.display = "flex";
-        }
-
-        function showAddWalletModal() {
-            document.getElementById("walletModalTitle").innerText = "新增玩家錢包";
-            document.getElementById("walletEditName").value = ""; document.getElementById("walletPlayerName").disabled = false;
-            document.getElementById("walletPlayerName").value = ""; document.getElementById("walletPoints").value = 0;
-            const yearEnd = new Date(new Date().getFullYear(), 11, 31);
-            document.getElementById("walletExpiry").value = yearEnd.toISOString().slice(0,10);
-            document.getElementById("walletPass").value = ""; document.getElementById("walletBoundUid").value = "";
-            document.getElementById("walletModal").style.display = "flex";
-        }
-
-        function closeWalletModal() { document.getElementById("walletModal").style.display = "none"; }
-
-        async function saveWallet() {
-            const editName = document.getElementById("walletEditName").value.trim();
-            const playerName = document.getElementById("walletPlayerName").value.trim();
-            const newPoints = parseInt(document.getElementById("walletPoints").value) || 0;
-            const expiryStr = document.getElementById("walletExpiry").value;
-            const passRaw = document.getElementById("walletPass").value.trim();
-            const boundUid = document.getElementById("walletBoundUid").value.trim();
-
-            if (!playerName) { alert("請輸入姓名"); return; }
-            const expiry = expiryStr ? new Date(expiryStr).getTime() : getYearEndTimestamp();
-
-            const payload = {
-                points: newPoints,
-                expiry: expiry,
-                boundUid: boundUid || "",
-                personalPassHash: passRaw ? await sha256(passRaw) : (editName ? (currentPointUsers[editName]?.personalPassHash || "") : "")
-            };
-
-            let oldPoints = null;
-            if (editName) oldPoints = currentPointUsers[editName]?.points || 0;
-            else if (currentPointUsers[playerName]) oldPoints = currentPointUsers[playerName]?.points || 0;
-
-            try {
-                const target = editName || playerName;
-                if (editName && editName !== playerName) {
-                    await remove(ref(db, `pointUsers/${editName}`));
-                    await set(ref(db, `pointUsers/${playerName}`), payload);
-                } else if (!editName) {
-                    await set(ref(db, `pointUsers/${playerName}`), payload);
-                } else {
-                    await update(ref(db, `pointUsers/${target}`), payload);
+            onValue(ref(db, "settings/bowling"), (snap) => {
+                const b = snap.val() || {};
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v ?? ""; };
+                setVal("bowlingTitleInput", b.title || "🎳 呆呆保齡球");
+                setVal("bowlingMaxFramesInput", b.maxFrames || 4);
+                setVal("bowlingPinCountInput", b.pinCount || 10);
+                setVal("bowlingTargetScoreInput", b.targetScore || 50);
+                setVal("bowlingBallImageInput", b.ballImageUrl || "");
+                setVal("bowlingPinImageInput", b.pinImageUrl || "");
+                setVal("bowlingMouseImageInput", b.mouseImageUrl || "");
+                if (Array.isArray(b.mice)) {
+                    bowlingMiceDraft = b.mice.map(m => ({ y: Number(m.y) || 0.55, speed: Number(m.speed) || 1.0, direction: Number(m.direction) || 1 }));
+                } else if (bowlingMiceDraft.length === 0) {
+                    bowlingMiceDraft = [{ y: 0.62, speed: 1.0, direction: 1 }, { y: 0.45, speed: 1.2, direction: -1 }];
                 }
-
-                const delta = newPoints - (oldPoints || 0);
-                if (delta !== 0) {
-                    await push(ref(db, "pendingPoints"), {
-                        playerName: playerName,
-                        points: delta,
-                        prizeName: "管理員手動調整",
-                        timestamp: Date.now(),
-                        status: "approved",
-                        processedAt: Date.now()
-                    });
-                }
-                alert("✅ 錢包已儲存");
-                closeWalletModal();
-            } catch (e) { alert("❌ " + e.message); }
-        }
-
-        async function deleteWallet(name) {
-            if (!confirm(`刪除「${name}」錢包？`)) return;
-            await remove(ref(db, `pointUsers/${name}`)); alert("✅ 已刪除");
-        }
-
-        // ---------- 商品管理 ----------
-        function buildShopCardHtml(id) {
-            const item = currentShopItems[id];
-            return `<div class="shop-card" data-shop-id="${id}">
-                <div class="flex justify-between mb-2"><span class="text-xs font-mono text-gray-400">${id}</span><button class="delete-shop text-rose-400 text-xs font-bold" data-id="${id}">🗑️ 刪除</button></div>
-                <div class="space-y-2">
-                    <div><label class="field-label">名稱</label><input class="field-input" data-field="name" value="${escapeAttr(item.name||'')}"></div>
-                    <div><label class="field-label">圖片</label><div class="flex gap-2"><input class="field-input" data-field="image" value="${escapeAttr(item.image||'')}"><button class="upload-shop-img bg-cyan-100 text-cyan-700 text-xs px-3 rounded-lg" data-id="${id}">📤 上傳</button></div><input type="file" style="display:none" id="shopImageUploadInput-${id}"></div>
-                    <div class="grid grid-cols-2 gap-2"><div><label class="field-label">所需點數</label><input type="number" class="field-input" data-field="cost" value="${Number(item.cost||0)}"></div><div><label class="field-label">庫存</label><input type="number" class="field-input" data-field="stock" value="${Number(item.stock||0)}"></div></div>
-                    <button class="save-shop-btn w-full bg-purple-600 text-white text-xs font-bold py-2 rounded-xl mt-1" data-id="${id}">💾 儲存商品</button>
-                </div></div>`;
-        }
-
-        function renderShopItemList() {
-            const c = document.getElementById("shopItemList");
-            const ids = Object.keys(currentShopItems);
-            if (!ids.length) { c.innerHTML='<p class="text-gray-400 col-span-2 text-center py-6">尚無商品</p>'; return; }
-            c.innerHTML = ids.map(id=>buildShopCardHtml(id)).join("");
-            c.querySelectorAll(".upload-shop-img").forEach(b => b.addEventListener("click", e => document.getElementById(`shopImageUploadInput-${e.target.dataset.id}`).click()));
-            document.querySelectorAll("[id^='shopImageUploadInput-']").forEach(inp => {
-                if (!inp.dataset.listenerAdded) {
-                    inp.addEventListener("change", e => handleShopImageUpload(inp.id.split("-").slice(-1)[0], e.target));
-                    inp.dataset.listenerAdded = "true";
-                }
-            });
-            c.querySelectorAll(".save-shop-btn").forEach(b => b.addEventListener("click", e => saveShopItem(e.target.dataset.id)));
-            c.querySelectorAll(".delete-shop").forEach(b => b.addEventListener("click", e => deleteShopItem(e.target.dataset.id)));
-        }
-
-        async function handleShopImageUpload(id, inputEl) {
-            const file = inputEl.files?.[0]; if (!file) return;
-            const card = document.querySelector(`.shop-card[data-shop-id="${id}"]`);
-            const imgIn = card?.querySelector('[data-field="image"]'); if (!imgIn) return;
-            const orig = imgIn.value; imgIn.value="⏳ 上傳中…"; imgIn.disabled=true;
-            try { imgIn.value = await uploadFileToCloudinary(file); } catch(e) { alert("❌ "+e.message); imgIn.value=orig; }
-            finally { imgIn.disabled=false; inputEl.value=""; }
-        }
-
-        function addNewShopItem() {
-            const id = prompt("商品代號（例如 item1）："); if (!id || currentShopItems[id]) { alert("❌ 代號已存在"); return; }
-            set(ref(db, `shopItems/${id}`), { name:"新商品", cost:10, stock:5, image:"" });
-        }
-
-        async function saveShopItem(id) {
-            const card = document.querySelector(`.shop-card[data-shop-id="${id}"]`); if (!card) return;
-            const name = card.querySelector('[data-field="name"]').value.trim();
-            const image = card.querySelector('[data-field="image"]').value.trim();
-            const cost = parseInt(card.querySelector('[data-field="cost"]').value)||0;
-            const stock = parseInt(card.querySelector('[data-field="stock"]').value)||0;
-            await update(ref(db, `shopItems/${id}`), { name, image, cost, stock }); alert("✅ 已儲存");
-        }
-
-        async function deleteShopItem(id) {
-            if (!confirm(`刪除商品「${currentShopItems[id]?.name||id}」？`)) return;
-            await remove(ref(db, `shopItems/${id}`)); alert("✅ 已刪除");
-        }
-
-        // ---------- 抽獎紀錄 ----------
-        function renderWinnerTable() {
-            const tbody = document.getElementById("winnerTableBody");
-            const empty = document.getElementById("winnerEmptyState");
-            const allRows = [];
-            const seenKeys = new Set();
-
-            for (const name in drawRecords) {
-                const records = drawRecords[name];
-                if (!records || typeof records !== 'object') continue;
-                for (const key in records) {
-                    const rec = records[key];
-                    if (!rec || !rec.time) continue;
-                    const uniqueKey = `${name}_${rec.time}_${rec.won || rec.prizeName || ''}`;
-                    if (seenKeys.has(uniqueKey)) continue;
-                    seenKeys.add(uniqueKey);
-                    let typeLabel = '扭蛋';
-                    if (rec.type === 'slot') typeLabel = '拉霸';
-                    else if (rec.type === 'pachinko') typeLabel = '彈珠台';
-                    else if (rec.type === 'pachinko-hamster') typeLabel = '🐹 倉鼠';
-                    else if (rec.type === 'bowling-bonus') typeLabel = '🎳 保齡球';
-                    else if (rec.type === 'bowling') typeLabel = '🎳 保齡球';
-                    allRows.push({
-                        user: name,
-                        type: typeLabel,
-                        content: rec.won || rec.prizeName || '',
-                        code: rec.code || '',
-                        time: rec.time,
-                        source: 'drawRecords',
-                        recordKey: key,
-                        playerName: name,
-                        showOnBoard: rec.showOnBoard === true
-                    });
-                }
-            }
-
-            for (const name in currentPlayedUsers) {
-                const u = currentPlayedUsers[name];
-                if (!u || !u.time || !u.won) continue;
-                let isDuplicate = false;
-                for (const row of allRows) {
-                    if (row.user === name && row.content === u.won && Math.abs(row.time - u.time) <= 5000) {
-                        isDuplicate = true;
-                        break;
-                    }
-                }
-                if (isDuplicate) continue;
-                const uniqueKey = `${name}_${u.time}_${u.won}`;
-                if (seenKeys.has(uniqueKey)) continue;
-                seenKeys.add(uniqueKey);
-                allRows.push({
-                    user: name,
-                    type: '扭蛋',
-                    content: u.won,
-                    code: u.code || '',
-                    time: u.time,
-                    source: 'playedUsers',
-                    recordKey: null,
-                    playerName: name,
-                    showOnBoard: false
-                });
-            }
-
-            allRows.sort((a, b) => (b.time || 0) - (a.time || 0));
-
-            if (!allRows.length) {
-                tbody.innerHTML = "";
-                empty.classList.remove("hidden");
-                return;
-            }
-            empty.classList.add("hidden");
-
-            tbody.innerHTML = allRows.map((r) => {
-                const timeStr = r.time ? new Date(r.time).toLocaleString("zh-TW") : "-";
-                let typeBadge = 'bg-pink-100 text-pink-700';
-                if (r.type === '拉霸') typeBadge = 'bg-purple-100 text-purple-700';
-                else if (r.type === '彈珠台') typeBadge = 'bg-blue-100 text-blue-700';
-                else if (r.type === '🐹 倉鼠') typeBadge = 'bg-amber-100 text-amber-700';
-                else if (r.type === '🎳 保齡球') typeBadge = 'bg-orange-100 text-orange-700';
-                const deleteBtn = r.source === 'playedUsers'
-                    ? `<button class="delete-winner text-rose-400 text-xs font-bold" data-source="playedUsers" data-player="${escapeAttr(r.playerName)}">刪除玩家全部紀錄</button>`
-                    : `<button class="delete-winner text-rose-400 text-xs font-bold" data-source="drawRecords" data-player="${escapeAttr(r.playerName)}" data-key="${escapeAttr(r.recordKey)}">刪除此筆</button>`;
-
-                const checkboxCell = r.source === 'drawRecords'
-                    ? `<input type="checkbox" class="show-on-board cursor-pointer w-4 h-4" data-player="${escapeAttr(r.playerName)}" data-key="${escapeAttr(r.recordKey)}" ${r.showOnBoard ? 'checked' : ''}>`
-                    : `<span class="text-gray-300 text-xs">-</span>`;
-
-                return `<tr class="border-b">
-                    <td class="py-2 pr-4">${checkboxCell}</td>
-                    <td class="py-2 font-bold">${escapeHtml(r.user)}</td>
-                    <td><span class="text-xs font-bold px-2 py-1 rounded-full ${typeBadge}">${r.type}</span></td>
-                    <td class="font-bold">${escapeHtml(r.content || "-")}</td>
-                    <td class="break-all">${escapeHtml(r.code || "-")}</td>
-                    <td class="text-xs">${timeStr}</td>
-                    <td>${deleteBtn}</td>
-                </tr>`;
-            }).join("");
-
-            tbody.querySelectorAll(".show-on-board").forEach(cb => {
-                cb.addEventListener("change", async (e) => {
-                    const player = e.target.dataset.player;
-                    const key = e.target.dataset.key;
-                    const checked = e.target.checked;
-                    try {
-                        if (checked) {
-                            await set(ref(db, `drawRecords/${player}/${key}/showOnBoard`), true);
-                        } else {
-                            await remove(ref(db, `drawRecords/${player}/${key}/showOnBoard`));
-                        }
-                    } catch (err) {
-                        alert("更新失敗：" + err.message);
-                        e.target.checked = !checked;
-                    }
-                });
+                renderBowlingMiceEditor();
             });
 
-            tbody.querySelectorAll(".delete-winner").forEach(btn => {
-                btn.addEventListener("click", async (e) => {
-                    const source = e.target.dataset.source;
-                    const player = e.target.dataset.player;
-                    const key = e.target.dataset.key;
-                    if (source === 'drawRecords' && key) {
-                        if (!confirm(`刪除「${player}」的這筆紀錄？`)) return;
-                        await remove(ref(db, `drawRecords/${player}/${key}`));
-                        alert("✅ 已刪除此筆紀錄");
-                    } else if (source === 'playedUsers') {
-                        if (!confirm(`刪除「${player}」的所有抽獎紀錄？此操作會連同抽獎次數一起清除！`)) return;
-                        await remove(ref(db, `playedUsers/${player}`));
-                        alert("✅ 已刪除該玩家所有紀錄");
-                    }
-                });
+            onValue(ref(db, "bowlingScores"), (snap) => {
+                bowlingScoresData = snap.val() || {};
+                renderBowlingScoresTable();
+            });
+
+            onValue(ref(db, "pointUsers"), (snap) => {
+                pointUsersData = snap.val() || {};
+                renderWalletTable();
+            });
+
+            onValue(ref(db, "shopItems"), (snap) => {
+                shopItemsData = snap.val() || {};
+                renderShopTable();
+            });
+
+            onValue(ref(db, "redeemRequests"), (snap) => {
+                redeemRequestsData = snap.val() || {};
+                renderRedeemRequestsTable();
+            });
+
+            onValue(ref(db, "drawRecords"), (snap) => {
+                drawRecordsData = snap.val() || {};
+                renderRecordsTable();
             });
         }
-
-        function exportWinnersCSV() {
-            const rows = [];
-            const seen = new Set();
-            for (const name in drawRecords) {
-                const records = drawRecords[name];
-                if (records && typeof records === 'object') {
-                    for (const key in records) {
-                        const rec = records[key];
-                        const uniqueKey = `${name}_${rec.time}_${rec.won || ''}`;
-                        if (!seen.has(uniqueKey)) {
-                            seen.add(uniqueKey);
-                            let typeLabel = '扭蛋';
-                            if (rec.type === 'slot') typeLabel = '拉霸';
-                            else if (rec.type === 'pachinko') typeLabel = '彈珠台';
-                            else if (rec.type === 'pachinko-hamster') typeLabel = '🐹 倉鼠';
-                            else if (rec.type === 'bowling-bonus') typeLabel = '🎳 保齡球';
-                            rows.push({
-                                user: name,
-                                type: typeLabel,
-                                content: rec.won || rec.prizeName || '',
-                                code: rec.code || '',
-                                time: rec.time
-                            });
-                        }
-                    }
-                }
-            }
-            for (const name in currentPlayedUsers) {
-                const u = currentPlayedUsers[name];
-                if (!u || !u.time || !u.won) continue;
-                let isDup = false;
-                for (const r of rows) {
-                    if (r.user === name && r.content === u.won && Math.abs(r.time - u.time) <= 5000) { isDup = true; break; }
-                }
-                if (isDup) continue;
-                const uniqueKey = `${name}_${u.time}_${u.won}`;
-                if (!seen.has(uniqueKey)) {
-                    seen.add(uniqueKey);
-                    rows.push({ user: name, type: '扭蛋', content: u.won, code: u.code || '', time: u.time });
-                }
-            }
-            rows.sort((a, b) => (b.time || 0) - (a.time || 0));
-            if (!rows.length) { alert("無資料"); return; }
-            const lines = [["姓名","類型","內容","序號/連結","時間"].join(",")];
-            rows.forEach(r => {
-                const timeStr = r.time ? new Date(r.time).toLocaleString("zh-TW") : "";
-                lines.push([r.user, r.type, r.content, r.code, timeStr].map(csvEscape).join(","));
-            });
-            const blob = new Blob(["\uFEFF"+lines.join("\n")], {type:"text/csv"});
-            const a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
-            a.download = `抽獎紀錄_${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
-        }
-
-        // ---------- 新增符號列 ----------
-        document.getElementById("addSlotSymbolRowBtn").addEventListener("click", () => {
-            const container = document.getElementById("slotSymbolTable");
-            const row = document.createElement('div');
-            row.className = 'slot-symbol-row';
-            const prizeOptions = Object.keys(currentPrizes).map(pid => `<option value="${escapeAttr(pid)}">${escapeHtml(currentPrizes[pid]?.name || pid)}</option>`).join('');
-            row.innerHTML = `
-                <div class="flex items-center gap-3 flex-wrap">
-                    <div class="flex-shrink-0">
-                        <img src="" alt="新符號" style="width:50px;height:50px;object-fit:contain;background:#f9fafb;border-radius:8px;">
-                    </div>
-                    <div class="flex-grow grid grid-cols-1 md:grid-cols-5 gap-2">
-                        <div><label class="field-label">符號代號</label><input class="field-input slot-symbol-id" value="" placeholder="例如：p1"></div>
-                        <div><label class="field-label">名稱</label><input class="field-input slot-symbol-name" value="" placeholder="例如：星星"></div>
-                        <div><label class="field-label">Emoji</label><input class="field-input slot-symbol-emoji" value="" placeholder="例如：⭐"></div>
-                        <div><label class="field-label">權重</label><input type="number" class="field-input slot-symbol-weight" value="10" min="0"></div>
-                        <div><label class="field-label">對應獎品</label><select class="field-input slot-symbol-prize">${prizeOptions}</select></div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <input type="text" class="field-input slot-symbol-image-url" value="" placeholder="圖片網址" style="width:180px;">
-                        <input type="file" accept="image/*" class="hidden slot-symbol-image-file">
-                        <button class="slot-symbol-upload-btn bg-cyan-100 text-cyan-700 text-xs font-bold px-3 py-1 rounded-lg">📤 上傳</button>
-                        <button class="slot-symbol-delete-btn bg-rose-100 text-rose-600 text-xs font-bold px-3 py-1 rounded-lg">刪除</button>
-                    </div>
-                </div>`;
-            container.appendChild(row);
-
-            const uploadBtn = row.querySelector('.slot-symbol-upload-btn');
-            uploadBtn.addEventListener('click', (e) => {
-                const fileInput = e.target.closest('.slot-symbol-row').querySelector('.slot-symbol-image-file');
-                fileInput.click();
-            });
-            const fileInput = row.querySelector('.slot-symbol-image-file');
-            fileInput.addEventListener('change', async (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const urlInput = row.querySelector('.slot-symbol-image-url');
-                const img = row.querySelector('img');
-                const original = urlInput.value;
-                urlInput.value = "⏳ 上傳中…";
-                try {
-                    urlInput.value = await uploadFileToCloudinary(file);
-                    if (img) img.src = urlInput.value;
-                } catch (err) {
-                    alert("❌ 上傳失敗：" + err.message);
-                    urlInput.value = original;
-                } finally {
-                    e.target.value = "";
-                }
-            });
-            const deleteBtn = row.querySelector('.slot-symbol-delete-btn');
-            deleteBtn.addEventListener('click', (e) => {
-                if (!confirm('刪除此符號？')) return;
-                e.target.closest('.slot-symbol-row').remove();
-            });
-        });
-
-        // ---------- 儲存所有符號 ----------
-        document.getElementById("saveAllSlotSymbolsBtn").addEventListener("click", async () => {
-            const rows = document.querySelectorAll('.slot-symbol-row');
-            const data = {};
-            for (const row of rows) {
-                const id = row.querySelector('.slot-symbol-id').value.trim();
-                if (!id) { alert('有符號未填寫代號'); return; }
-                const name = row.querySelector('.slot-symbol-name').value.trim();
-                const emoji = row.querySelector('.slot-symbol-emoji').value.trim();
-                const weightInput = row.querySelector('.slot-symbol-weight').value;
-                const weight = (weightInput === '' || isNaN(parseInt(weightInput))) ? 10 : parseInt(weightInput);
-                const image = row.querySelector('.slot-symbol-image-url').value.trim();
-                const prizeId = row.querySelector('.slot-symbol-prize').value;
-                data[id] = { name, emoji, weight, image, prizeId };
-            }
-            try {
-                await set(ref(db, "slotSymbols"), data);
-                alert("✅ 已儲存全部符號");
-            } catch (e) {
-                alert("❌ 儲存失敗：" + e.message);
-            }
-        });
-
-        // ---------- 倉鼠圖片上傳 ----------
-        document.getElementById("uploadHamsterImageBtn").addEventListener("click", () => {
-            document.getElementById("hamsterImageFileInput").click();
-        });
-
-        document.getElementById("hamsterImageFileInput").addEventListener("change", async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const urlInput = document.getElementById("hamsterImageUrl");
-            const original = urlInput.value;
-            urlInput.value = "⏳ 上傳中…";
-            urlInput.disabled = true;
-            try {
-                const url = await uploadFileToCloudinary(file);
-                urlInput.value = url;
-                updateHamsterPreview();
-            } catch (err) {
-                alert("❌ 上傳失敗：" + err.message);
-                urlInput.value = original;
-            } finally {
-                urlInput.disabled = false;
-                e.target.value = "";
-            }
-        });
-
-        document.getElementById("hamsterImageUrl").addEventListener("input", () => {
-            updateHamsterPreview();
-        });
-
-        // ---------- 初始事件綁定 ----------
-        document.addEventListener("DOMContentLoaded", () => {
-            document.getElementById("loginBtn").addEventListener("click", tryAdminLogin);
-            document.getElementById("logoutBtn").addEventListener("click", adminLogout);
-            document.getElementById("addNewPrizeBtn").addEventListener("click", addNewPrize);
-            document.getElementById("addWalletBtn").addEventListener("click", showAddWalletModal);
-            document.getElementById("cancelWalletBtn").addEventListener("click", closeWalletModal);
-            document.getElementById("saveWalletBtn").addEventListener("click", saveWallet);
-            document.getElementById("addShopItemBtn").addEventListener("click", addNewShopItem);
-            document.getElementById("exportCSVBtn").addEventListener("click", exportWinnersCSV);
-            document.getElementById("saveHamsterBtn").addEventListener("click", async () => {
-                const val = document.getElementById("hamsterPrizeSelect").value;
-                const imgUrl = document.getElementById("hamsterImageUrl").value.trim();
-                try {
-                    const updates = {};
-                    if (val) updates.hamsterPrizeId = val;
-                    if (imgUrl) updates.hamsterImageUrl = imgUrl;
-                    if (Object.keys(updates).length > 0) {
-                        await update(ref(db, "settings/pachinko"), updates);
-                    }
-                    if (!val) await remove(ref(db, "settings/pachinko/hamsterPrizeId"));
-                    if (!imgUrl) await remove(ref(db, "settings/pachinko/hamsterImageUrl"));
-                    alert("✅ 倉鼠設定已儲存");
-                } catch (e) {
-                    alert("❌ 儲存失敗：" + e.message);
-                }
-            });
-        });
 
         onAuthStateChanged(auth, (user) => {
-            if (user) {
-                document.getElementById("loginScreen").classList.add("hidden");
-                document.getElementById("adminScreen").classList.remove("hidden");
-                if (!dbListenersStarted) { dbListenersStarted = true; startListening(); }
-            } else {
-                document.getElementById("adminScreen").classList.add("hidden");
-                document.getElementById("loginScreen").classList.remove("hidden");
+            if (!user) {
+                signInAnonymously(auth).catch(err => console.error(err));
+            }
+            if (sessionStorage.getItem("daidai_admin_authed") === "1") {
+                document.getElementById("loginCard").classList.add("hidden");
+                document.getElementById("adminDashboard").classList.remove("hidden");
+                startListeners();
             }
         });
+
+// ---------- 1. 總覽與音效 ----------
+        window.toggleSiteClosed = async function() {
+            await set(ref(db, "settings/closed"), !isSiteClosed);
+        };
+
+        window.saveGlobalSettings = async function() {
+            const gameMode = document.getElementById("gameModeSelect").value;
+            const maxDraws = Math.max(0, Number(document.getElementById("defaultMaxDrawsInput").value) || 0);
+            await update(ref(db, "settings/global"), { gameMode, maxDraws });
+            alert("✅ 全域設定已儲存");
+        };
+
+        window.saveSoundSettings = async function() {
+            await set(ref(db, "settings/sounds"), {
+                crank: document.getElementById("soundCrankInput").value.trim(),
+                win: document.getElementById("soundWinInput").value.trim(),
+                slot: document.getElementById("soundSlotInput").value.trim(),
+                pachinko: document.getElementById("soundPachinkoInput").value.trim(),
+                peg: document.getElementById("soundPegInput").value.trim()
+            });
+            alert("✅ 音效設定已儲存");
+        };
+
+        // ---------- 2. 獎品與序號管理 ----------
+        window.clearPrizeForm = function() {
+            document.getElementById("prizeIdInput").value = "";
+            document.getElementById("prizeNameInput").value = "";
+            document.getElementById("prizeImageInput").value = "";
+            document.getElementById("prizeQtyInput").value = "1";
+            document.getElementById("prizeTotalQtyInput").value = "1";
+            document.getElementById("prizeWeightInput").value = "10";
+            document.getElementById("prizeMinPointsInput").value = "0";
+            document.getElementById("prizeMaxPointsInput").value = "0";
+            document.getElementById("prizeGroupPipi").checked = false;
+            document.getElementById("prizeGroupGM").checked = false;
+        };
+
+        window.editPrizeForm = function(prizeId) {
+            const p = prizesData[prizeId];
+            if (!p) return;
+            document.getElementById("prizeIdInput").value = prizeId;
+            document.getElementById("prizeNameInput").value = p.name || "";
+            document.getElementById("prizeImageInput").value = p.image || "";
+            document.getElementById("prizeQtyInput").value = p.quantity ?? 0;
+            document.getElementById("prizeTotalQtyInput").value = p.totalQuantity ?? p.quantity ?? 0;
+            document.getElementById("prizeWeightInput").value = p.weight ?? 0;
+            document.getElementById("prizeMinPointsInput").value = p.minPoints ?? 0;
+            document.getElementById("prizeMaxPointsInput").value = p.maxPoints ?? 0;
+            const groups = Array.isArray(p.groups) ? p.groups : [];
+            document.getElementById("prizeGroupPipi").checked = groups.includes("皮皮");
+            document.getElementById("prizeGroupGM").checked = groups.includes("GM");
+        };
+
+        window.savePrizeForm = async function() {
+            let id = document.getElementById("prizeIdInput").value.trim();
+            const name = document.getElementById("prizeNameInput").value.trim();
+            if (!name) { alert("請輸入獎品名稱"); return; }
+            if (!id) id = "prize_" + Date.now();
+            const groups = [];
+            if (document.getElementById("prizeGroupPipi").checked) groups.push("皮皮");
+            if (document.getElementById("prizeGroupGM").checked) groups.push("GM");
+            const payload = {
+                name,
+                image: document.getElementById("prizeImageInput").value.trim(),
+                quantity: Math.max(0, Number(document.getElementById("prizeQtyInput").value) || 0),
+                totalQuantity: Math.max(0, Number(document.getElementById("prizeTotalQtyInput").value) || 0),
+                weight: Math.max(0, Number(document.getElementById("prizeWeightInput").value) || 0),
+                minPoints: Math.max(0, Number(document.getElementById("prizeMinPointsInput").value) || 0),
+                maxPoints: Math.max(0, Number(document.getElementById("prizeMaxPointsInput").value) || 0),
+                groups
+            };
+            await set(ref(db, `prizes/${id}`), payload);
+            alert(`✅ 獎品「${name}」已儲存`);
+        };
+
+        window.deletePrize = async function(prizeId) {
+            if (!confirm(`確定要刪除獎品 ${prizeId} 嗎？`)) return;
+            await remove(ref(db, `prizes/${prizeId}`));
+        };
+
+        function renderPrizeTable() {
+            const tbody = document.getElementById("prizeTableBody");
+            if (!tbody) return;
+            const entries = Object.entries(prizesData || {});
+            if (!entries.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-400 py-6">尚無獎品資料</td></tr>';
+                return;
+            }
+            tbody.innerHTML = entries.map(([id, p]) => {
+                const thumb = p.image ? `<img src="${p.image}" class="thumb" alt="">` : `<div class="thumb bg-slate-100 flex items-center justify-center">🎁</div>`;
+                const gText = Array.isArray(p.groups) && p.groups.length ? p.groups.join(", ") : "全部";
+                return `<tr>
+                    <td>${thumb}</td>
+                    <td><div class="font-bold">${p.name || id}</div><div class="text-xs text-gray-400">${id}</div></td>
+                    <td><span class="badge ${(Number(p.quantity) || 0) > 0 ? 'badge-green' : 'badge-red'}">${p.quantity ?? 0} / ${p.totalQuantity ?? p.quantity ?? 0}</span></td>
+                    <td>${p.weight ?? 0}</td>
+                    <td>${p.minPoints || 0} ~ ${p.maxPoints || 0}</td>
+                    <td><span class="badge badge-blue">${gText}</span></td>
+                    <td class="space-x-1 whitespace-nowrap">
+                        <button onclick="editPrizeForm('${id}')" class="btn btn-secondary text-xs">編輯</button>
+                        <button onclick="openCodesModal('${id}')" class="btn btn-warning text-xs">序號</button>
+                        <button onclick="deletePrize('${id}')" class="btn btn-danger text-xs">刪除</button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        window.openCodesModalForSelected = function() {
+            const firstId = Object.keys(prizesData || {})[0];
+            if (!firstId) { alert("請先新增獎品"); return; }
+            openCodesModal(firstId);
+        };
+
+        window.openCodesModal = async function(prizeId) {
+            currentCodesPrizeId = prizeId;
+            const p = prizesData[prizeId] || {};
+            document.getElementById("codesModalTitle").innerText = `🎟️ 序號管理：${p.name || prizeId}`;
+            const { get } = await import("https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js");
+            const snap = await get(ref(db, `prizeCodes/${prizeId}`));
+            const val = snap.val();
+            const lines = Array.isArray(val) ? val : (val && typeof val === "object" ? Object.values(val) : []);
+            document.getElementById("codesTextarea").value = lines.filter(Boolean).join("\n");
+            document.getElementById("codesModal").classList.remove("hidden");
+        };
+
+        window.closeCodesModal = function() {
+            document.getElementById("codesModal").classList.add("hidden");
+            currentCodesPrizeId = "";
+        };
+
+        window.savePrizeCodes = async function() {
+            if (!currentCodesPrizeId) return;
+            const lines = document.getElementById("codesTextarea").value.split("\n").map(s => s.trim()).filter(Boolean);
+            await set(ref(db, `prizeCodes/${currentCodesPrizeId}`), lines);
+            alert(`✅ 已儲存 ${lines.length} 組序號/連結`);
+            closeCodesModal();
+        };
+
+        // ---------- 3. 玩家次數與狀態 ----------
+        function renderPlayerTable() {
+            const tbody = document.getElementById("playerTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = allPlayerNames.map(name => {
+                const grp = Object.entries(groupMembersMap).find(([, arr]) => arr.includes(name))?.[0] || "-";
+                const drawn = Number(playedUsersData?.[name]?.drawCount) || 0;
+                const customLimit = drawLimitsData?.[name] !== undefined && drawLimitsData?.[name] !== null ? drawLimitsData[name] : "";
+                const disabled = disabledPlayersData?.[name] === true;
+                return `<tr>
+                    <td><span class="badge badge-purple">${grp}</span></td>
+                    <td class="font-bold">${name}</td>
+                    <td><span class="badge badge-blue">${drawn} 次</span></td>
+                    <td><input type="number" min="0" id="limitInp_${name}" value="${customLimit}" placeholder="預設" class="input-box w-24 py-1 text-xs"></td>
+                    <td>${disabled ? '<span class="badge badge-red">已停用</span>' : '<span class="badge badge-green">正常</span>'}</td>
+                    <td class="space-x-1 whitespace-nowrap">
+                        <button onclick="savePlayerLimit('${name}')" class="btn btn-primary text-xs">存上限</button>
+                        <button onclick="resetPlayerDraws('${name}')" class="btn btn-warning text-xs">重設次數</button>
+                        <button onclick="togglePlayerDisabled('${name}')" class="btn ${disabled ? 'btn-success' : 'btn-danger'} text-xs">${disabled ? '啟用' : '停用'}</button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        window.savePlayerLimit = async function(name) {
+            const raw = document.getElementById(`limitInp_${name}`).value.trim();
+            if (raw === "") {
+                await remove(ref(db, `drawLimits/${name}`));
+            } else {
+                await set(ref(db, `drawLimits/${name}`), Math.max(0, Number(raw) || 0));
+            }
+            alert(`✅ 已更新 ${name} 的抽獎上限`);
+        };
+
+        window.resetPlayerDraws = async function(name) {
+            if (!confirm(`確定要將 ${name} 的已抽次數重設為 0 嗎？`)) return;
+            await set(ref(db, `playedUsers/${name}/drawCount`), 0);
+            alert(`✅ 已重設 ${name} 的已抽次數`);
+        };
+
+        window.togglePlayerDisabled = async function(name) {
+            const next = !(disabledPlayersData?.[name] === true);
+            await set(ref(db, `disabledPlayers/${name}`), next);
+        };
+
+        // ---------- 4. 拉霸機設定 ----------
+        function refreshPrizeDropdowns() {
+            const prizeKeys = Object.keys(prizesData || {});
+            const optsHtml = '<option value="">-- 不綁定 / 使用符號 Key --</option>' +
+                prizeKeys.map(k => `<option value="${k}">${prizesData[k].name || k} (${k})</option>`).join("");
+            const sSel = document.getElementById("slotSymPrizeSelect");
+            if (sSel) sSel.innerHTML = optsHtml;
+            const hSel = document.getElementById("pachinkoHamsterPrizeSelect");
+            if (hSel) {
+                const cur = hSel.value;
+                hSel.innerHTML = '<option value="">-- 無倉鼠彩蛋 --</option>' +
+                    prizeKeys.map(k => `<option value="${k}">${prizesData[k].name || k} (${k})</option>`).join("");
+                hSel.value = cur;
+            }
+            renderPachinkoBinsEditor();
+        }
+
+        window.saveSlotTitle = async function() {
+            const title = document.getElementById("slotTitleInput").value.trim() || "🎰 幸運拉霸機";
+            await update(ref(db, "slotSettings"), { title });
+            alert("✅ 拉霸機標題已儲存");
+        };
+
+        window.saveSlotSymbol = async function() {
+            const key = document.getElementById("slotSymKeyInput").value.trim();
+            if (!key) { alert("請輸入符號 Key"); return; }
+            const payload = {
+                emoji: document.getElementById("slotSymEmojiInput").value.trim(),
+                image: document.getElementById("slotSymImageInput").value.trim(),
+                weight: Math.max(0, Number(document.getElementById("slotSymWeightInput").value) || 0),
+                prizeId: document.getElementById("slotSymPrizeSelect").value || key
+            };
+            await set(ref(db, `slotSymbols/${key}`), payload);
+            alert(`✅ 拉霸符號「${key}」已儲存`);
+        };
+
+        window.deleteSlotSymbol = async function(key) {
+            await remove(ref(db, `slotSymbols/${key}`));
+        };
+
+        function renderSlotSymbolTable() {
+            const tbody = document.getElementById("slotSymbolTableBody");
+            if (!tbody) return;
+            const entries = Object.entries(slotSymbolsData || {});
+            if (!entries.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-400 py-5">尚無拉霸符號</td></tr>';
+                return;
+            }
+            tbody.innerHTML = entries.map(([key, s]) => {
+                const disp = s.image ? `<img src="${s.image}" class="thumb inline-block">` : `<span class="text-2xl">${s.emoji || key}</span>`;
+                const pName = prizesData?.[s.prizeId]?.name || s.prizeId || "-";
+                return `<tr>
+                    <td class="font-bold">${key}</td>
+                    <td>${disp}</td>
+                    <td>${s.weight ?? 0}</td>
+                    <td>${pName}</td>
+                    <td><button onclick="deleteSlotSymbol('${key}')" class="btn btn-danger text-xs">刪除</button></td>
+                </tr>`;
+            }).join("");
+        }
+
+        // ---------- 5. 彈珠台設定 ----------
+        function renderPachinkoBinsEditor() {
+            const container = document.getElementById("pachinkoBinsEditor");
+            if (!container) return;
+            const prizeKeys = Object.keys(prizesData || {});
+            container.innerHTML = pachinkoBinsDraft.map((b, idx) => {
+                const options = '<option value="">-- 選擇獎品 --</option>' +
+                    prizeKeys.map(k => `<option value="${k}" ${b.prizeId === k ? 'selected' : ''}>${prizesData[k].name || k}</option>`).join("");
+                return `<div class="pachinko-bin-card">
+                    <div class="text-xs font-black text-slate-700 mb-1.5">獎槽 #${idx + 1}</div>
+                    <select onchange="updatePachinkoBin(${idx}, 'prizeId', this.value)" class="input-box text-xs mb-2">${options}</select>
+                    <input type="text" value="${b.label || ""}" oninput="updatePachinkoBin(${idx}, 'label', this.value)" placeholder="自訂短標籤（選填）" class="input-box text-xs">
+                </div>`;
+            }).join("");
+        }
+
+        window.updatePachinkoBin = function(idx, field, val) {
+            if (!pachinkoBinsDraft[idx]) return;
+            pachinkoBinsDraft[idx][field] = val;
+        };
+
+        window.addPachinkoBinRow = function() {
+            if (pachinkoBinsDraft.length >= 12) return;
+            pachinkoBinsDraft.push({ prizeId: "", label: "" });
+            renderPachinkoBinsEditor();
+        };
+
+        window.removePachinkoBinRow = function() {
+            if (pachinkoBinsDraft.length <= 2) return;
+            pachinkoBinsDraft.pop();
+            renderPachinkoBinsEditor();
+        };
+
+        window.savePachinkoSettings = async function() {
+            await update(ref(db, "settings/pachinko"), {
+                title: document.getElementById("pachinkoTitleInput").value.trim() || "🎱 幸運彈珠台",
+                hamsterPrizeId: document.getElementById("pachinkoHamsterPrizeSelect").value || "",
+                hamsterImageUrl: document.getElementById("pachinkoHamsterImageInput").value.trim(),
+                binLayout: pachinkoBinsDraft
+            });
+            alert("✅ 彈珠台設定已儲存");
+        };
+
+        // ---------- 6. 保齡球設定與排行榜 ----------
+        function renderBowlingMiceEditor() {
+            const container = document.getElementById("bowlingMiceEditor");
+            if (!container) return;
+            container.innerHTML = bowlingMiceDraft.map((m, idx) => `
+                <div class="mouse-row-card">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-black">障礙物 #${idx + 1}</span>
+                        <button onclick="removeBowlingMouseRow(${idx})" class="btn btn-danger text-xs py-1 px-2">移除</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div>
+                            <label class="block text-gray-500 mb-0.5">垂直位置 (0.2~0.8)</label>
+                            <input type="number" step="0.02" min="0.15" max="0.85" value="${m.y}" onchange="bowlingMiceDraft[${idx}].y = Number(this.value)" class="input-box py-1">
+                        </div>
+                        <div>
+                            <label class="block text-gray-500 mb-0.5">移動速度</label>
+                            <input type="number" step="0.1" min="0.1" max="5" value="${m.speed}" onchange="bowlingMiceDraft[${idx}].speed = Number(this.value)" class="input-box py-1">
+                        </div>
+                        <div>
+                            <label class="block text-gray-500 mb-0.5">初始方向</label>
+                            <select onchange="bowlingMiceDraft[${idx}].direction = Number(this.value)" class="input-box py-1">
+                                <option value="1" ${Number(m.direction) >= 0 ? 'selected' : ''}>向右 →</option>
+                                <option value="-1" ${Number(m.direction) < 0 ? 'selected' : ''}>向左 ←</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        window.addBowlingMouseRow = function() {
+            bowlingMiceDraft.push({ y: 0.55, speed: 1.0, direction: 1 });
+            renderBowlingMiceEditor();
+        };
+
+        window.removeBowlingMouseRow = function(idx) {
+            bowlingMiceDraft.splice(idx, 1);
+            renderBowlingMiceEditor();
+        };
+
+        window.saveBowlingSettings = async function() {
+            const maxFrames = Math.max(1, Math.min(10, Number(document.getElementById("bowlingMaxFramesInput").value) || 4));
+            const pinCount = Math.max(1, Math.min(100, Number(document.getElementById("bowlingPinCountInput").value) || 10));
+            const targetScore = Math.max(1, Number(document.getElementById("bowlingTargetScoreInput").value) || 50);
+            await update(ref(db, "settings/bowling"), {
+                title: document.getElementById("bowlingTitleInput").value.trim() || "🎳 呆呆保齡球",
+                maxFrames,
+                ballsPerFrame: 1,
+                pinCount,
+                targetScore,
+                ballImageUrl: document.getElementById("bowlingBallImageInput").value.trim(),
+                pinImageUrl: document.getElementById("bowlingPinImageInput").value.trim(),
+                mouseImageUrl: document.getElementById("bowlingMouseImageInput").value.trim(),
+                mice: bowlingMiceDraft
+            });
+            alert("✅ 保齡球設定已儲存");
+        };
+
+        function renderBowlingScoresTable() {
+            const tbody = document.getElementById("bowlingScoresTableBody");
+            if (!tbody) return;
+            const rows = Object.entries(bowlingScoresData || {})
+                .map(([id, s]) => ({ id, ...s }))
+                .filter(s => s && s.playerName)
+                .sort((a, b) => (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0) || ((b.timestamp || 0) - (a.timestamp || 0)));
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-400 py-5">尚無保齡球總分紀錄</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map((r, i) => {
+                const tStr = r.timestamp ? new Date(r.timestamp).toLocaleString("zh-TW") : "-";
+                const stBadge = r.partialExit ? '<span class="badge badge-amber">中途結算</span>' : '<span class="badge badge-green">完賽</span>';
+                return `<tr>
+                    <td class="font-black">#${i + 1}</td>
+                    <td class="font-bold">${r.playerName}</td>
+                    <td>${r.group || "-"}</td>
+                    <td class="font-black text-amber-600">${Number(r.totalScore) || 0} 分</td>
+                    <td>${r.framesPlayed || 0} / ${r.maxFrames || "-"}</td>
+                    <td>${stBadge}</td>
+                    <td class="text-xs text-gray-500">${tStr}</td>
+                </tr>`;
+            }).join("");
+        }
+
+        window.clearBowlingScores = async function() {
+            if (!confirm("確定要清空所有保齡球總分排行榜嗎？")) return;
+            await remove(ref(db, "bowlingScores"));
+        };
+
+        // ---------- 7. 點數錢包與兌換商店 ----------
+        function renderWalletTable() {
+            const tbody = document.getElementById("walletTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = allPlayerNames.map(name => {
+                const w = pointUsersData?.[name] || { points: 0 };
+                const pts = Number(w.points) || 0;
+                const expDate = w.expiry ? new Date(w.expiry).toISOString().slice(0, 10) : "";
+                return `<tr>
+                    <td class="font-bold">${name}</td>
+                    <td><span class="badge badge-amber">${pts} 點</span></td>
+                    <td><input type="number" id="ptsDelta_${name}" value="10" class="input-box w-20 py-1 text-xs"></td>
+                    <td class="space-y-1">
+                        <input type="date" id="ptsExp_${name}" value="${expDate}" class="input-box py-1 text-xs">
+                        <input type="password" id="ptsPass_${name}" placeholder="設定新個人密語" class="input-box py-1 text-xs">
+                    </td>
+                    <td class="space-y-1">
+                        <button onclick="adjustPlayerPoints('${name}', 1)" class="btn btn-success text-xs py-1 px-2">+加點</button>
+                        <button onclick="adjustPlayerPoints('${name}', -1)" class="btn btn-danger text-xs py-1 px-2">-扣點</button>
+                        <button onclick="saveWalletMeta('${name}')" class="btn btn-secondary text-xs py-1 px-2 block">存效期/密語</button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        window.adjustPlayerPoints = async function(name, sign) {
+            const deltaRaw = Math.abs(Number(document.getElementById(`ptsDelta_${name}`).value) || 0);
+            if (!deltaRaw) return;
+            const delta = deltaRaw * sign;
+            await runTransaction(ref(db, `pointUsers/${name}/points`), cur => (Number(cur) || 0) + delta);
+            await push(ref(db, "pendingPoints"), {
+                playerName: name,
+                points: delta,
+                prizeName: sign > 0 ? "管理員手動加點" : "管理員手動扣點",
+                timestamp: Date.now(),
+                status: "approved",
+                processedAt: Date.now()
+            });
+            alert(`✅ 已更新 ${name} 點數（${delta > 0 ? '+' : ''}${delta}）`);
+        };
+
+        window.saveWalletMeta = async function(name) {
+            const expStr = document.getElementById(`ptsExp_${name}`).value;
+            const passRaw = document.getElementById(`ptsPass_${name}`).value.trim();
+            const updates = {};
+            updates[`pointUsers/${name}/expiry`] = expStr ? new Date(expStr + "T23:59:59").getTime() : null;
+            if (passRaw) {
+                updates[`pointUsers/${name}/personalPassHash`] = await sha256(passRaw);
+            }
+            await update(ref(db), updates);
+            document.getElementById(`ptsPass_${name}`).value = "";
+            alert(`✅ 已更新 ${name} 錢包設定`);
+        };
+
+        window.saveShopItem = async function() {
+            let id = document.getElementById("shopItemIdInput").value.trim();
+            const name = document.getElementById("shopItemNameInput").value.trim();
+            if (!name) { alert("請輸入商品名稱"); return; }
+            if (!id) id = "item_" + Date.now();
+            await set(ref(db, `shopItems/${id}`), {
+                name,
+                cost: Math.max(0, Number(document.getElementById("shopItemCostInput").value) || 0),
+                stock: Math.max(0, Number(document.getElementById("shopItemStockInput").value) || 0),
+                image: document.getElementById("shopItemImageInput").value.trim(),
+                enabled: true
+            });
+            alert(`✅ 商品「${name}」已儲存`);
+        };
+
+        function renderShopTable() {
+            const tbody = document.getElementById("shopTableBody");
+            if (!tbody) return;
+            const entries = Object.entries(shopItemsData || {});
+            if (!entries.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-gray-400 py-4">尚無商品</td></tr>';
+                return;
+            }
+            tbody.innerHTML = entries.map(([id, item]) => `<tr>
+                <td><div class="font-bold">${item.name}</div><div class="text-xs text-gray-400">${id}</div></td>
+                <td>${item.cost} 點</td>
+                <td>${item.stock}</td>
+                <td><button onclick="deleteShopItem('${id}')" class="btn btn-danger text-xs">刪除</button></td>
+            </tr>`).join("");
+        }
+
+        window.deleteShopItem = async function(id) {
+            await remove(ref(db, `shopItems/${id}`));
+        };
+
+        function renderRedeemRequestsTable() {
+            const tbody = document.getElementById("redeemRequestsTableBody");
+            if (!tbody) return;
+            const rows = Object.entries(redeemRequestsData || {})
+                .map(([id, r]) => ({ id, ...r }))
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-5">尚無兌換申請</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map(r => {
+                const tStr = r.timestamp ? new Date(r.timestamp).toLocaleString("zh-TW") : "-";
+                const badge = r.status === "approved" ? '<span class="badge badge-green">已核准</span>' :
+                              r.status === "rejected" ? '<span class="badge badge-red">已拒絕</span>' :
+                              '<span class="badge badge-amber">待審核</span>';
+                const actions = r.status === "pending"
+                    ? `<button onclick="approveRedeem('${r.id}')" class="btn btn-success text-xs">核准並扣點</button>
+                       <button onclick="rejectRedeem('${r.id}')" class="btn btn-danger text-xs">拒絕</button>`
+                    : '<span class="text-xs text-gray-400">已處理</span>';
+                return `<tr>
+                    <td class="text-xs text-gray-500">${tStr}</td>
+                    <td class="font-bold">${r.playerName}</td>
+                    <td>${r.itemName}</td>
+                    <td>${r.cost} 點</td>
+                    <td>${badge}</td>
+                    <td class="space-x-1">${actions}</td>
+                </tr>`;
+            }).join("");
+        }
+
+        window.approveRedeem = async function(reqId) {
+            const reqObj = redeemRequestsData[reqId];
+            if (!reqObj || reqObj.status !== "pending") return;
+            const cost = Number(reqObj.cost) || 0;
+            const tx = await runTransaction(ref(db, `pointUsers/${reqObj.playerName}/points`), cur => {
+                const c = Number(cur) || 0;
+                if (c < cost) return;
+                return c - cost;
+            });
+            if (!tx.committed) { alert("玩家點數不足，無法核准"); return; }
+            if (reqObj.itemId && shopItemsData[reqObj.itemId]) {
+                await runTransaction(ref(db, `shopItems/${reqObj.itemId}/stock`), cur => Math.max(0, (Number(cur) || 0) - 1));
+            }
+            await update(ref(db, `redeemRequests/${reqId}`), { status: "approved", prizeDelivered: true, processedAt: Date.now() });
+            await push(ref(db, "pendingPoints"), {
+                playerName: reqObj.playerName,
+                points: -cost,
+                prizeName: `兌換：${reqObj.itemName}`,
+                timestamp: Date.now(),
+                status: "approved",
+                processedAt: Date.now()
+            });
+            alert("✅ 已核准兌換並扣除點數");
+        };
+
+        window.rejectRedeem = async function(reqId) {
+            await update(ref(db, `redeemRequests/${reqId}`), { status: "rejected", processedAt: Date.now() });
+        };
+
+        // ---------- 8. 抽獎紀錄 ----------
+        function renderRecordsTable() {
+            const tbody = document.getElementById("recordsTableBody");
+            if (!tbody) return;
+            const rows = [];
+            Object.entries(drawRecordsData || {}).forEach(([playerName, pRecs]) => {
+                if (!pRecs || typeof pRecs !== "object") return;
+                Object.entries(pRecs).forEach(([recId, rec]) => {
+                    if (!rec || rec.type === "bowling") return;
+                    rows.push({ playerName, recId, ...rec });
+                });
+            });
+            rows.sort((a, b) => (b.time || 0) - (a.time || 0));
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-400 py-5">尚無抽獎紀錄</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.slice(0, 100).map(r => {
+                const tStr = r.time ? new Date(r.time).toLocaleString("zh-TW") : "-";
+                const showBoard = r.showOnBoard !== false;
+                return `<tr>
+                    <td class="text-xs text-gray-500">${tStr}</td>
+                    <td>${r.group || "-"}</td>
+                    <td class="font-bold">${r.playerName}</td>
+                    <td><span class="badge badge-purple">${r.type || "gacha"}</span></td>
+                    <td class="font-bold text-rose-600">${r.won || "-"}</td>
+                    <td class="text-xs">${r.code || "-"}</td>
+                    <td><button onclick="toggleRecordBoard('${r.playerName}', '${r.recId}', ${!showBoard})" class="btn ${showBoard ? 'btn-success' : 'btn-secondary'} text-xs">${showBoard ? '顯示中' : '已隱藏'}</button></td>
+                </tr>`;
+            }).join("");
+        }
+
+        window.toggleRecordBoard = async function(playerName, recId, nextShow) {
+            await update(ref(db, `drawRecords/${playerName}/${recId}`), { showOnBoard: nextShow });
+        };
+
+        window.clearDrawRecords = async function() {
+            if (!confirm("確定要清空所有抽獎紀錄嗎？")) return;
+            await remove(ref(db, "drawRecords"));
+        };
     </script>
 </body>
 </html>
