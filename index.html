@@ -1330,28 +1330,33 @@ window.seedDefaultGroups = async function() {
 
         // ---------- 7. 點數錢包與兌換商店 ----------
         function renderWalletTable() {
-            const tbody = document.getElementById("walletTableBody");
-            if (!tbody) return;
-            tbody.innerHTML = allPlayerNames.map(name => {
-                const w = pointUsersData?.[name] || { points: 0 };
-                const pts = Number(w.points) || 0;
-                const expDate = w.expiry ? new Date(w.expiry).toISOString().slice(0, 10) : "";
-                return `<tr>
-                    <td class="font-bold">${name}</td>
-                    <td><span class="badge badge-amber">${pts} 點</span></td>
-                    <td><input type="number" id="ptsDelta_${name}" value="10" class="input-box w-20 py-1 text-xs"></td>
-                    <td class="space-y-1">
-                        <input type="date" id="ptsExp_${name}" value="${expDate}" class="input-box py-1 text-xs">
-                        <input type="password" id="ptsPass_${name}" placeholder="設定新個人密語" class="input-box py-1 text-xs">
-                    </td>
-                    <td class="space-y-1">
-                        <button onclick="adjustPlayerPoints('${name}', 1)" class="btn btn-success text-xs py-1 px-2">+加點</button>
-                        <button onclick="adjustPlayerPoints('${name}', -1)" class="btn btn-danger text-xs py-1 px-2">-扣點</button>
-                        <button onclick="saveWalletMeta('${name}')" class="btn btn-secondary text-xs py-1 px-2 block">存效期/密語</button>
-                    </td>
-                </tr>`;
-            }).join("");
-        }
+    const tbody = document.getElementById("walletTableBody");
+    if (!tbody) return;
+    const dynamicNames = getDynamicAllPlayerNames();
+    if (!dynamicNames.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-400 py-6">請先到「🏷️ 群組與名單管理」新增群組與成員</td></tr>';
+        return;
+    }
+    tbody.innerHTML = dynamicNames.map(name => {
+        const w = pointUsersData?.[name] || { points: 0 };
+        const pts = Number(w.points) || 0;
+        const expDate = w.expiry ? new Date(w.expiry).toISOString().slice(0, 10) : "";
+        return `<tr>
+            <td class="font-bold">${name}</td>
+            <td><span class="badge badge-amber">${pts} 點</span></td>
+            <td><input type="number" id="ptsDelta_${name}" value="10" class="input-box w-20 py-1 text-xs"></td>
+            <td class="space-y-1">
+                <input type="date" id="ptsExp_${name}" value="${expDate}" class="input-box py-1 text-xs">
+                <input type="password" id="ptsPass_${name}" placeholder="設定新個人密語" class="input-box py-1 text-xs">
+            </td>
+            <td class="space-y-1">
+                <button onclick="adjustPlayerPoints('${name}', 1)" class="btn btn-success text-xs py-1 px-2">+加點</button>
+                <button onclick="adjustPlayerPoints('${name}', -1)" class="btn btn-danger text-xs py-1 px-2">-扣點</button>
+                <button onclick="saveWalletMeta('${name}')" class="btn btn-secondary text-xs py-1 px-2 block">存效期/密語</button>
+            </td>
+        </tr>`;
+    }).join("");
+}
 
         window.adjustPlayerPoints = async function(name, sign) {
             const deltaRaw = Math.abs(Number(document.getElementById(`ptsDelta_${name}`).value) || 0);
