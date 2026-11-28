@@ -1098,7 +1098,7 @@ window.seedDefaultGroups = async function() {
     if (!tbody) return;
     const dynamicNames = getDynamicAllPlayerNames();
     if (!dynamicNames.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-6">請先到「🏷️ 群組與名單管理」新增群組與成員</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-6">请先到「🏷️ 群组与名单管理」新增群组与成员</td></tr>';
         return;
     }
     tbody.innerHTML = dynamicNames.map(name => {
@@ -1110,12 +1110,13 @@ window.seedDefaultGroups = async function() {
             <td><span class="badge badge-purple">${grp}</span></td>
             <td class="font-bold">${name}</td>
             <td><span class="badge badge-blue">${drawn} 次</span></td>
-            <td><input type="number" min="0" id="limitInp_${name}" value="${customLimit}" placeholder="預設" class="input-box w-24 py-1 text-xs"></td>
+            <td><input type="number" min="0" id="limitInp_${name}" value="${customLimit}" placeholder="预设" class="input-box w-24 py-1 text-xs"></td>
             <td>${disabled ? '<span class="badge badge-red">已停用</span>' : '<span class="badge badge-green">正常</span>'}</td>
             <td class="space-x-1 whitespace-nowrap">
                 <button onclick="savePlayerLimit('${name}')" class="btn btn-primary text-xs">存上限</button>
-                <button onclick="resetPlayerDraws('${name}')" class="btn btn-warning text-xs">重設次數</button>
-                <button onclick="togglePlayerDisabled('${name}')" class="btn ${disabled ? 'btn-success' : 'btn-danger'} text-xs">${disabled ? '啟用' : '停用'}</button>
+                <button onclick="resetPlayerDraws('${name}')" class="btn btn-warning text-xs">重设次数</button>
+                <button onclick="resetPlayerBowling('${name}')" class="btn btn-secondary text-xs">重设保龄球</button>
+                <button onclick="togglePlayerDisabled('${name}')" class="btn ${disabled ? 'btn-success' : 'btn-danger'} text-xs">${disabled ? '启用' : '停用'}</button>
             </td>
         </tr>`;
     }).join("");
@@ -1136,6 +1137,12 @@ window.seedDefaultGroups = async function() {
             await set(ref(db, `playedUsers/${name}/drawCount`), 0);
             alert(`✅ 已重設 ${name} 的已抽次數`);
         };
+
+        window.resetPlayerBowling = async function(name) {
+    if (!confirm(`确定要将 ${name} 的保龄球游玩次数重设为 0 吗？`)) return;
+    await set(ref(db, `playedUsers/${name}/bowlingCount`), 0);
+    alert(`✅ 已重设 ${name} 的保龄球次数`);
+};
 
         window.togglePlayerDisabled = async function(name) {
             const next = !(disabledPlayersData?.[name] === true);
