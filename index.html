@@ -195,28 +195,43 @@
                 <div class="card">
                     <div class="section-title">🔊 音效網址設定（留空則使用預設/無聲）</div>
                     <div class="space-y-2.5 text-xs">
-                        <div>
-                            <label class="block font-bold text-gray-600 mb-1">扭蛋轉動音效 URL</label>
-                            <input type="text" id="soundCrankInput" class="input-box" placeholder="https://.../crank.mp3">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-gray-600 mb-1">中獎慶祝音效 URL</label>
-                            <input type="text" id="soundWinInput" class="input-box" placeholder="https://.../win.mp3">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-gray-600 mb-1">拉霸啟動音效 URL</label>
-                            <input type="text" id="soundSlotInput" class="input-box" placeholder="https://.../slot.mp3">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-gray-600 mb-1">彈珠發射/傳送音效 URL</label>
-                            <input type="text" id="soundPachinkoInput" class="input-box" placeholder="https://.../pachinko.mp3">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-gray-600 mb-1">碰撞/打擊音效 URL</label>
-                            <input type="text" id="soundPegInput" class="input-box" placeholder="https://.../peg.mp3">
-                        </div>
-                        <button onclick="saveSoundSettings()" class="btn btn-success w-full mt-2">💾 儲存音效設定</button>
-                    </div>
+    <div>
+        <label class="block font-bold text-gray-600 mb-1">扭蛋轉動音效 URL</label>
+        <div class="flex gap-2">
+            <input type="text" id="soundCrankInput" class="input-box flex-1" placeholder="https://.../crank.mp3">
+            <button onclick="openCloudinaryUpload('soundCrankInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+        </div>
+    </div>
+    <div>
+        <label class="block font-bold text-gray-600 mb-1">中獎慶祝音效 URL</label>
+        <div class="flex gap-2">
+            <input type="text" id="soundWinInput" class="input-box flex-1" placeholder="https://.../win.mp3">
+            <button onclick="openCloudinaryUpload('soundWinInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+        </div>
+    </div>
+    <div>
+        <label class="block font-bold text-gray-600 mb-1">拉霸啟動音效 URL</label>
+        <div class="flex gap-2">
+            <input type="text" id="soundSlotInput" class="input-box flex-1" placeholder="https://.../slot.mp3">
+            <button onclick="openCloudinaryUpload('soundSlotInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+        </div>
+    </div>
+    <div>
+        <label class="block font-bold text-gray-600 mb-1">彈珠發射/傳送音效 URL</label>
+        <div class="flex gap-2">
+            <input type="text" id="soundPachinkoInput" class="input-box flex-1" placeholder="https://.../pachinko.mp3">
+            <button onclick="openCloudinaryUpload('soundPachinkoInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+        </div>
+    </div>
+    <div>
+        <label class="block font-bold text-gray-600 mb-1">碰撞/打擊音效 URL</label>
+        <div class="flex gap-2">
+            <input type="text" id="soundPegInput" class="input-box flex-1" placeholder="https://.../peg.mp3">
+            <button onclick="openCloudinaryUpload('soundPegInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+        </div>
+    </div>
+    <button onclick="saveSoundSettings()" class="btn btn-success w-full mt-2">💾 儲存音效設定</button>
+</div>
                 </div>
             </div>
         </div>
@@ -641,7 +656,7 @@ window.openCloudinaryUpload = function(targetInputId) {
         sources: ['local', 'url', 'camera'],
         multiple: false,
         maxFileSize: 5000000,
-        clientAllowedFormats: ['jpg', 'jpeg', 'png', 'gif', 'mp4', 'webm'],
+        clientAllowedFormats: ['jpg', 'jpeg', 'png', 'gif', 'mp4', 'webm', 'mp3', 'wav', 'ogg', 'aac'],
         theme: 'purple'
     }, (error, result) => {
         if (!error && result && result.event === "success") {
