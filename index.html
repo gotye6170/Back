@@ -136,6 +136,7 @@
         <div class="flex flex-wrap gap-2 mb-4">
             <button class="tab-btn active" id="tabBtnOverview" onclick="switchTab('overview')">📊 總覽與系統開關</button>
             <button class="tab-btn" id="tabBtnPrizes" onclick="switchTab('prizes')">🎁 獎品與序號管理</button>
+            <button class="tab-btn" id="tabBtnGroups" onclick="switchTab('groups')">🏷️ 群組與名單管理</button>
             <button class="tab-btn" id="tabBtnPlayers" onclick="switchTab('players')">👥 玩家次數與狀態</button>
             <button class="tab-btn" id="tabBtnSlot" onclick="switchTab('slot')">🎰 拉霸機設定</button>
             <button class="tab-btn" id="tabBtnPachinko" onclick="switchTab('pachinko')">🎱 彈珠台設定</button>
@@ -289,6 +290,21 @@
             </div>
         </div>
 
+<!-- 2.5 群組與名單管理 -->
+<div id="tabGroups" class="hidden">
+    <div class="card">
+        <div class="section-title">
+            <span>🏷️ 群組與名單管理</span>
+            <div class="flex gap-2">
+                <button onclick="seedDefaultGroups()" class="btn btn-warning text-xs">🌱 匯入預設群組</button>
+                <button onclick="addGroup()" class="btn btn-success text-xs">➕ 新增群組</button>
+            </div>
+        </div>
+        <p class="text-xs text-gray-500 mb-3">設定群組密語與成員名單，前台玩家將依據此設定解鎖對應的玩家名單。</p>
+        <div id="groupsEditorContainer" class="space-y-4"></div>
+    </div>
+</div>
+        
         <!-- 3. 玩家次數與狀態 -->
         <div id="tabPlayers" class="hidden">
             <div class="card">
@@ -591,12 +607,6 @@
         const db = getDatabase(app);
         const auth = getAuth(app);
 
-        const allPlayerNames = ["貝果", "怡蒨", "７７", "安鴻", "當家", "立涵", "皮夾", "睏寶", "伶", "昀", "瑜"];
-        const groupMembersMap = {
-            "皮皮": ["貝果", "怡蒨", "７７", "安鴻", "當家", "立涵"],
-            "GM": ["皮夾", "睏寶", "伶", "昀", "瑜"]
-        };
-
         let isSiteClosed = false;
         let prizesData = {};
         let playedUsersData = {};
@@ -612,6 +622,7 @@
         let bowlingScoresData = {};
         let currentCodesPrizeId = "";
         let dbStarted = false;
+        let groupSettingsData = {};
 
         async function sha256(message) {
             const msgBuffer = new TextEncoder().encode(message);
@@ -654,7 +665,7 @@
         };
 
         window.switchTab = function(tabName) {
-            const tabs = ["overview", "prizes", "players", "slot", "pachinko", "bowling", "points", "records"];
+            const tabs = ["overview", "prizes", "groups", "players", "slot", "pachinko", "bowling", "points", "records"];
             tabs.forEach(t => {
                 const el = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
                 const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
@@ -694,6 +705,12 @@
                 setVal("soundPegInput", s.peg);
             });
 
+onValue(ref(db, "groupSettings"), (snap) => {
+    groupSettingsData = snap.val() || {};
+    renderGroupsEditor();
+    renderPlayerTable(); // 同步更新玩家列表
+});
+            
             onValue(ref(db, "prizes"), (snap) => {
                 prizesData = snap.val() || {};
                 renderPrizeTable();
@@ -934,29 +951,167 @@
             closeCodesModal();
         };
 
+// ---------- 2.5 群組與名單管理 ----------
+function getDynamicAllPlayerNames() {
+    const names = new Set();
+    Object.values(groupSettingsData).forEach(g => {
+        if (g && Array.isArray(g.members)) g.members.forEach(m => names.add(m));
+    });
+    return Array.from(names);
+}
+
+function renderGroupsEditor() {
+    const container = document.getElementById("groupsEditorContainer");
+    if (!container) return;
+    const entries = Object.entries(groupSettingsData);
+    if (!entries.length) {
+        container.innerHTML = '<p class="text-center text-gray-400 py-6">尚無群組，請點擊「新增群組」或「匯入預設群組」</p>';
+        return;
+    }
+    container.innerHTML = entries.map(([groupName, g]) => {
+        const members = Array.isArray(g.members) ? g.members : [];
+        const memberChips = members.map(m => 
+            `<span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg text-xs font-bold">
+                ${m}
+                <button onclick="removeMemberFromGroup('${groupName.replace(/'/g,"\\'")}', '${m.replace(/'/g,"\\'")}')" class="text-rose-500 hover:text-rose-700 leading-none">×</button>
+            </span>`
+        ).join("") || '<span class="text-xs text-gray-400">尚無成員</span>';
+        const safeGroupName = groupName.replace(/'/g,"\\'");
+        return `<div class="pachinko-bin-card">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-xs font-bold text-gray-500">群組名稱：</span>
+                <input type="text" value="${groupName}" id="grpName_${groupName}" class="input-box py-1 text-sm font-black flex-1 min-w-[120px]">
+                <button onclick="renameGroup('${safeGroupName}')" class="btn btn-secondary text-xs">更名</button>
+                <button onclick="deleteGroup('${safeGroupName}')" class="btn btn-danger text-xs">刪除群組</button>
+            </div>
+            <div class="mb-3">
+                <label class="block text-xs font-bold text-gray-600 mb-1">🔑 群組密語</label>
+                <div class="flex gap-2">
+                    <input type="text" value="${(g.password || '').replace(/"/g,'&quot;')}" id="grpPass_${groupName}" class="input-box py-1 text-sm flex-1" placeholder="輸入密語（前台玩家需輸入此密語解鎖）">
+                    <button onclick="saveGroupPassword('${safeGroupName}')" class="btn btn-primary text-xs">儲存密語</button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">👥 成員名單（${members.length} 人）</label>
+                <div class="flex flex-wrap gap-1.5 mb-2 p-2 bg-white rounded-lg min-h-[40px]">${memberChips}</div>
+                <div class="flex gap-2">
+                    <input type="text" id="newMember_${groupName}" class="input-box py-1 text-sm flex-1" placeholder="輸入新成員名字" onkeydown="if(event.key==='Enter') addMemberToGroup('${safeGroupName}')">
+                    <button onclick="addMemberToGroup('${safeGroupName}')" class="btn btn-success text-xs">加入</button>
+                </div>
+            </div>
+        </div>`;
+    }).join("");
+}
+
+window.addGroup = async function() {
+    const name = prompt("請輸入新群組名稱：");
+    if (!name || !name.trim()) return;
+    const trimmed = name.trim();
+    if (groupSettingsData[trimmed]) {
+        alert("此群組名稱已存在");
+        return;
+    }
+    await set(ref(db, `groupSettings/${trimmed}`), { password: "", members: [] });
+    alert(`✅ 已新增群組「${trimmed}」`);
+};
+
+window.deleteGroup = async function(name) {
+    if (!confirm(`確定要刪除群組「${name}」嗎？此操作無法復原。`)) return;
+    await remove(ref(db, `groupSettings/${name}`));
+};
+
+window.renameGroup = async function(oldName) {
+    const newNameEl = document.getElementById(`grpName_${oldName}`);
+    const newName = newNameEl.value.trim();
+    if (!newName) { alert("群組名稱不可為空"); return; }
+    if (newName === oldName) return;
+    if (groupSettingsData[newName]) { alert("此群組名稱已存在"); return; }
+    const oldData = groupSettingsData[oldName];
+    await set(ref(db, `groupSettings/${newName}`), oldData);
+    await remove(ref(db, `groupSettings/${oldName}`));
+    alert(`✅ 已將群組「${oldName}」更名為「${newName}」`);
+};
+
+window.saveGroupPassword = async function(name) {
+    const pass = document.getElementById(`grpPass_${name}`).value;
+    await update(ref(db, `groupSettings/${name}`), { password: pass });
+    alert(`✅ 已更新群組「${name}」的密語`);
+};
+
+window.addMemberToGroup = async function(groupName) {
+    const input = document.getElementById(`newMember_${groupName}`);
+    const member = input.value.trim();
+    if (!member) return;
+    const g = groupSettingsData[groupName];
+    const members = Array.isArray(g.members) ? [...g.members] : [];
+    if (members.includes(member)) {
+        alert("此成員已存在於此群組");
+        return;
+    }
+    // 檢查是否在其他群組
+    for (const [gName, gData] of Object.entries(groupSettingsData)) {
+        if (gName === groupName) continue;
+        if (Array.isArray(gData.members) && gData.members.includes(member)) {
+            if (!confirm(`「${member}」目前屬於群組「${gName}」，確定要移動到此群組嗎？`)) return;
+            const oldMembers = gData.members.filter(m => m !== member);
+            await update(ref(db, `groupSettings/${gName}`), { members: oldMembers });
+            break;
+        }
+    }
+    members.push(member);
+    await update(ref(db, `groupSettings/${groupName}`), { members });
+    input.value = "";
+};
+
+window.removeMemberFromGroup = async function(groupName, member) {
+    if (!confirm(`確定要將「${member}」從群組「${groupName}」移除嗎？`)) return;
+    const g = groupSettingsData[groupName];
+    const members = (Array.isArray(g.members) ? g.members : []).filter(m => m !== member);
+    await update(ref(db, `groupSettings/${groupName}`), { members });
+};
+
+window.seedDefaultGroups = async function() {
+    if (Object.keys(groupSettingsData).length > 0) {
+        if (!confirm("目前已有群組資料，匯入預設群組會「合併」到現有資料中（相同名稱的群組會被覆蓋）。確定要繼續嗎？")) return;
+    }
+    const defaults = {
+        "皮皮": { password: "皮皮888", members: ["貝果", "怡蒨", "７７", "安鴻", "當家", "立涵"] },
+        "GM": { password: "龜蜜888", members: ["皮夾", "睏寶", "伶", "昀", "瑜"] }
+    };
+    for (const [name, data] of Object.entries(defaults)) {
+        await set(ref(db, `groupSettings/${name}`), data);
+    }
+    alert("✅ 已匯入預設群組資料");
+};
+        
         // ---------- 3. 玩家次數與狀態 ----------
         function renderPlayerTable() {
-            const tbody = document.getElementById("playerTableBody");
-            if (!tbody) return;
-            tbody.innerHTML = allPlayerNames.map(name => {
-                const grp = Object.entries(groupMembersMap).find(([, arr]) => arr.includes(name))?.[0] || "-";
-                const drawn = Number(playedUsersData?.[name]?.drawCount) || 0;
-                const customLimit = drawLimitsData?.[name] !== undefined && drawLimitsData?.[name] !== null ? drawLimitsData[name] : "";
-                const disabled = disabledPlayersData?.[name] === true;
-                return `<tr>
-                    <td><span class="badge badge-purple">${grp}</span></td>
-                    <td class="font-bold">${name}</td>
-                    <td><span class="badge badge-blue">${drawn} 次</span></td>
-                    <td><input type="number" min="0" id="limitInp_${name}" value="${customLimit}" placeholder="預設" class="input-box w-24 py-1 text-xs"></td>
-                    <td>${disabled ? '<span class="badge badge-red">已停用</span>' : '<span class="badge badge-green">正常</span>'}</td>
-                    <td class="space-x-1 whitespace-nowrap">
-                        <button onclick="savePlayerLimit('${name}')" class="btn btn-primary text-xs">存上限</button>
-                        <button onclick="resetPlayerDraws('${name}')" class="btn btn-warning text-xs">重設次數</button>
-                        <button onclick="togglePlayerDisabled('${name}')" class="btn ${disabled ? 'btn-success' : 'btn-danger'} text-xs">${disabled ? '啟用' : '停用'}</button>
-                    </td>
-                </tr>`;
-            }).join("");
-        }
+    const tbody = document.getElementById("playerTableBody");
+    if (!tbody) return;
+    const dynamicNames = getDynamicAllPlayerNames();
+    if (!dynamicNames.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-6">請先到「🏷️ 群組與名單管理」新增群組與成員</td></tr>';
+        return;
+    }
+    tbody.innerHTML = dynamicNames.map(name => {
+        const grp = Object.entries(groupSettingsData).find(([, g]) => Array.isArray(g.members) && g.members.includes(name))?.[0] || "-";
+        const drawn = Number(playedUsersData?.[name]?.drawCount) || 0;
+        const customLimit = drawLimitsData?.[name] !== undefined && drawLimitsData?.[name] !== null ? drawLimitsData[name] : "";
+        const disabled = disabledPlayersData?.[name] === true;
+        return `<tr>
+            <td><span class="badge badge-purple">${grp}</span></td>
+            <td class="font-bold">${name}</td>
+            <td><span class="badge badge-blue">${drawn} 次</span></td>
+            <td><input type="number" min="0" id="limitInp_${name}" value="${customLimit}" placeholder="預設" class="input-box w-24 py-1 text-xs"></td>
+            <td>${disabled ? '<span class="badge badge-red">已停用</span>' : '<span class="badge badge-green">正常</span>'}</td>
+            <td class="space-x-1 whitespace-nowrap">
+                <button onclick="savePlayerLimit('${name}')" class="btn btn-primary text-xs">存上限</button>
+                <button onclick="resetPlayerDraws('${name}')" class="btn btn-warning text-xs">重設次數</button>
+                <button onclick="togglePlayerDisabled('${name}')" class="btn ${disabled ? 'btn-success' : 'btn-danger'} text-xs">${disabled ? '啟用' : '停用'}</button>
+            </td>
+        </tr>`;
+    }).join("");
+}
 
         window.savePlayerLimit = async function(name) {
             const raw = document.getElementById(`limitInp_${name}`).value.trim();
