@@ -536,6 +536,7 @@
                                 <th>進行局數</th>
                                 <th>狀態</th>
                                 <th>時間</th>
+                                <th>操作</th>
                             </tr>
                         </thead>
                         <tbody id="bowlingScoresTableBody"></tbody>
@@ -1435,35 +1436,49 @@ window.seedDefaultGroups = async function() {
 };
 
         function renderBowlingScoresTable() {
-            const tbody = document.getElementById("bowlingScoresTableBody");
-            if (!tbody) return;
-            const rows = Object.entries(bowlingScoresData || {})
-                .map(([id, s]) => ({ id, ...s }))
-                .filter(s => s && s.playerName)
-                .sort((a, b) => (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0) || ((b.timestamp || 0) - (a.timestamp || 0)));
-            if (!rows.length) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-400 py-5">尚無保齡球總分紀錄</td></tr>';
-                return;
-            }
-            tbody.innerHTML = rows.map((r, i) => {
-                const tStr = r.timestamp ? new Date(r.timestamp).toLocaleString("zh-TW") : "-";
-                const stBadge = r.partialExit ? '<span class="badge badge-amber">中途結算</span>' : '<span class="badge badge-green">完賽</span>';
-                return `<tr>
-                    <td class="font-black">#${i + 1}</td>
-                    <td class="font-bold">${r.playerName}</td>
-                    <td>${r.group || "-"}</td>
-                    <td class="font-black text-amber-600">${Number(r.totalScore) || 0} 分</td>
-                    <td>${r.framesPlayed || 0} / ${r.maxFrames || "-"}</td>
-                    <td>${stBadge}</td>
-                    <td class="text-xs text-gray-500">${tStr}</td>
-                </tr>`;
-            }).join("");
-        }
+    const tbody = document.getElementById("bowlingScoresTableBody");
+    if (!tbody) return;
+    const rows = Object.entries(bowlingScoresData || {})
+        .map(([id, s]) => ({ id, ...s }))
+        .filter(s => s && s.playerName)
+        .sort((a, b) => (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0) || ((b.timestamp || 0) - (a.timestamp || 0)));
+    if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-gray-400 py-5">尚無保齡球總分紀錄</td></tr>';
+        return;
+    }
+    tbody.innerHTML = rows.map((r, i) => {
+        const tStr = r.timestamp ? new Date(r.timestamp).toLocaleString("zh-TW") : "-";
+        const stBadge = r.partialExit ? '<span class="badge badge-amber">中途結算</span>' : '<span class="badge badge-green">完賽</span>';
+        return `<tr>
+            <td class="font-black">#${i + 1}</td>
+            <td class="font-bold">${r.playerName}</td>
+            <td>${r.group || "-"}</td>
+            <td class="font-black text-amber-600">${Number(r.totalScore) || 0} 分</td>
+            <td>${r.framesPlayed || 0} / ${r.maxFrames || "-"}</td>
+            <td>${stBadge}</td>
+            <td class="text-xs text-gray-500">${tStr}</td>
+            <td>
+                <button onclick="deleteSingleBowlingScore('${r.id}')" class="btn btn-danger text-xs py-1 px-2">刪除</button>
+            </td>
+        </tr>`;
+    }).join("");
+}
 
         window.clearBowlingScores = async function() {
             if (!confirm("確定要清空所有保齡球總分排行榜嗎？")) return;
             await remove(ref(db, "bowlingScores"));
         };
+
+        window.deleteSingleBowlingScore = async function(recordId) {
+    if (!confirm(`確定要刪除這筆保齡球紀錄嗎？\n(ID: ${recordId})`)) return;
+    try {
+        await remove(ref(db, `bowlingScores/${recordId}`));
+        alert("✅ 已成功刪除該筆紀錄");
+    } catch (error) {
+        console.error(error);
+        alert("❌ 刪除失敗：" + error.message);
+    }
+};
 
         // ---------- 7. 點數錢包與兌換商店 ----------
         function renderWalletTable() {
