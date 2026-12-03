@@ -142,7 +142,6 @@
             <button class="tab-btn" id="tabBtnSlot" onclick="switchTab('slot')">🎰 拉霸機設定</button>
             <button class="tab-btn" id="tabBtnPachinko" onclick="switchTab('pachinko')">🎱 彈珠台設定</button>
             <button class="tab-btn" id="tabBtnBowling" onclick="switchTab('bowling')">🎳 保齡球設定與排行</button>
-            <button class="tab-btn" id="tabBtnScoop" onclick="switchTab('scoop')">🐠 捞仓鼠设定</button>
             <button class="tab-btn" id="tabBtnPoints" onclick="switchTab('points')">🪙 點數與兌換商店</button>
             <button class="tab-btn" id="tabBtnRecords" onclick="switchTab('records')">📜 抽獎與兌換紀錄</button>
         </div>
@@ -546,38 +545,6 @@
             </div>
         </div>
 
-<!-- 7. 捞仓鼠设定 -->
-<div id="tabScoop" class="hidden">
-    <div class="card">
-        <div class="section-title">🐠 捞仓鼠游戏设定</div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-            <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">捞仓鼠标题</label>
-                <input type="text" id="scoopTitleInput" class="input-box" placeholder="🐠 呆呆捞仓鼠">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">水池内仓鼠数量（建议 3~5 只）</label>
-                <input type="number" id="scoopHamsterCountInput" class="input-box" min="1" max="10" value="3">
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">仓鼠图片 URL（留空使用预设）</label>
-                <div class="flex gap-2">
-                    <input type="text" id="scoopHamsterImageInput" class="input-box flex-1" placeholder="https://...">
-                    <button onclick="openCloudinaryUpload('scoopHamsterImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上传</button>
-                </div>
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">捞网图片 URL（留空使用预设）</label>
-                <div class="flex gap-2">
-                    <input type="text" id="scoopNetImageInput" class="input-box flex-1" placeholder="https://...">
-                    <button onclick="openCloudinaryUpload('scoopNetImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上传</button>
-                </div>
-            </div>
-        </div>
-        <button onclick="saveScoopSettings()" class="btn btn-primary w-full">💾 储存捞仓鼠设定</button>
-    </div>
-</div>
-        
         <!-- 7. 點數與兌換商店 -->
         <div id="tabPoints" class="hidden">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -788,7 +755,7 @@ window.openCloudinaryUpload = function(targetInputId) {
         };
 
         window.switchTab = function(tabName) {
-            const tabs = ["overview", "prizes", "groups", "players", "slot", "pachinko", "bowling", "scoop", "points", "records"];
+            const tabs = ["overview", "prizes", "groups", "players", "slot", "pachinko", "bowling", "points", "records"];
             tabs.forEach(t => {
                 const el = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
                 const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
@@ -909,15 +876,6 @@ onValue(ref(db, "groupSettings"), (snap) => {
                 renderBowlingMiceEditor();
             });
 
-onValue(ref(db, "settings/scoop"), (snap) => {
-    const s = snap.val() || {};
-    const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v ?? ""; };
-    setVal("scoopTitleInput", s.title || "🐠 呆呆捞仓鼠");
-    setVal("scoopHamsterCountInput", s.hamsterCount || 3);
-    setVal("scoopHamsterImageInput", s.hamsterImage || "");
-    setVal("scoopNetImageInput", s.netImage || "");
-});
-            
             onValue(ref(db, "bowlingScores"), (snap) => {
                 bowlingScoresData = snap.val() || {};
                 renderBowlingScoresTable();
@@ -1458,20 +1416,6 @@ window.seedDefaultGroups = async function() {
             if (inputs[2]) bowlingMiceDraft[idx].direction = Number(inputs[2].value) || 1;
         }
     });
-
-window.saveScoopSettings = async function() {
-    const title = document.getElementById("scoopTitleInput").value.trim() || "🐠 呆呆捞仓鼠";
-    const hamsterCount = Math.max(1, Math.min(10, Number(document.getElementById("scoopHamsterCountInput").value) || 3));
-    const hamsterImage = document.getElementById("scoopHamsterImageInput").value.trim();
-    const netImage = document.getElementById("scoopNetImageInput").value.trim();
-    
-    try {
-        await set(ref(db, "settings/scoop"), { title, hamsterCount, hamsterImage, netImage });
-        alert("✅ 捞仓鼠设定已储存");
-    } catch (e) {
-        alert("❌ 储存失败：" + e.message);
-    }
-};
 
     const maxFrames = Math.max(1, Math.min(10, Number(document.getElementById("bowlingMaxFramesInput").value) || 4));
     const pinCount = Math.max(1, Math.min(100, Number(document.getElementById("bowlingPinCountInput").value) || 10));
