@@ -791,14 +791,35 @@ window.openCloudinaryUpload = function(targetInputId) {
         };
 
         window.switchTab = function(tabName) {
-            const tabs = ["overview", "prizes", "groups", "players", "slot", "pachinko", "bowling", "tangyuan", "points", "records"];
-            tabs.forEach(t => {
-                const el = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
-                const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
-                if (el) el.classList.toggle("hidden", t !== tabName);
-                if (btn) btn.classList.toggle("active", t === tabName);
-            });
-        };
+    // 1. 強制隱藏所有 id 開頭為 "tab" 的區塊 (例如 tabOverview, tabPrizes, tabTangyuan...)
+    const allPanels = document.querySelectorAll('[id^="tab"]');
+    allPanels.forEach(panel => {
+        // 確保只隱藏頁籤內容，不誤傷其他東西
+        if (panel.id.startsWith('tab') && panel.id !== 'tab') {
+            panel.classList.add('hidden');
+        }
+    });
+
+    // 2. 強制移除所有頁籤按鈕的 active 樣式 (如果你的按鈕是用 .active 來變色)
+    const allBtns = document.querySelectorAll('.tab-btn');
+    allBtns.forEach(btn => btn.classList.remove('active'));
+
+    // 3. 顯示目標頁籤 (例如傳入 'tangyuan'，就會去找 id="tabTangyuan")
+    const targetId = 'tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1);
+    const targetPanel = document.getElementById(targetId);
+    if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+    } else {
+        console.error('找不到頁籤內容:', targetId);
+    }
+
+    // 4. 讓被點擊的按鈕變亮 (可選)
+    const targetBtnId = 'tabBtn' + tabName.charAt(0).toUpperCase() + tabName.slice(1);
+    const targetBtn = document.getElementById(targetBtnId);
+    if (targetBtn) {
+        targetBtn.classList.add('active');
+    }
+};
 
         function startListeners() {
             if (dbStarted) return;
