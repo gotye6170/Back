@@ -598,7 +598,7 @@
 
             <div class="card">
                 <div class="section-title">
-                    <span>🍡 新增 / 編輯湯圓種類與對應獎品</span>
+                    <span>🍡 新增 / 編輯湯圓種類、數量與對應獎品</span>
                     <button onclick="seedDefaultTangyuanTypes()" class="btn btn-warning text-xs">🌱 匯入預設湯圓組（含普通湯圓=銘謝惠顧）</button>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
@@ -618,8 +618,8 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-600 mb-1">撈中權重 *</label>
-                        <input type="number" id="tyWeightInput" class="input-box" min="0" step="0.1" value="50">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">數量（顆數，0 = 不出現）*</label>
+                        <input type="number" id="tyQuantityInput" class="input-box" min="0" step="1" value="1">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">對應獎品（留空=銘謝惠顧）</label>
@@ -642,7 +642,7 @@
                             <tr>
                                 <th>圖片</th>
                                 <th>ID / 名稱</th>
-                                <th>權重</th>
+                                <th>數量（顆）</th>
                                 <th>對應獎品</th>
                                 <th>類型</th>
                                 <th>操作</th>
@@ -1643,7 +1643,7 @@
             document.getElementById("tyIdInput").value = "";
             document.getElementById("tyNameInput").value = "";
             document.getElementById("tyImageInput").value = "";
-            document.getElementById("tyWeightInput").value = "50";
+            document.getElementById("tyQuantityInput").value = "1";
             document.getElementById("tyPrizeSelect").value = "";
             document.getElementById("tyIsDefaultConsolation").checked = false;
         };
@@ -1654,7 +1654,7 @@
             document.getElementById("tyIdInput").value = id;
             document.getElementById("tyNameInput").value = t.name || "";
             document.getElementById("tyImageInput").value = t.image || "";
-            document.getElementById("tyWeightInput").value = t.weight ?? 10;
+            document.getElementById("tyQuantityInput").value = t.quantity ?? 0;
             document.getElementById("tyPrizeSelect").value = t.prizeId || "";
             document.getElementById("tyIsDefaultConsolation").checked = t.isDefaultConsolation === true;
         };
@@ -1666,14 +1666,15 @@
             if (!id) id = "ty_" + Date.now();
             const isDefaultConsolation = document.getElementById("tyIsDefaultConsolation").checked;
             const prizeId = document.getElementById("tyPrizeSelect").value || "";
+            const quantity = Math.max(0, Math.floor(Number(document.getElementById("tyQuantityInput").value) || 0));
             await set(ref(db, `tangyuanTypes/${id}`), {
                 name,
                 image: document.getElementById("tyImageInput").value.trim(),
-                weight: Math.max(0, Number(document.getElementById("tyWeightInput").value) || 0),
+                quantity,
                 prizeId,
                 isDefaultConsolation
             });
-            alert(`✅ 湯圓「${name}」已儲存`);
+            alert(`✅ 湯圓「${name}」已儲存（數量：${quantity} 顆）`);
             clearTangyuanTypeForm();
         };
 
@@ -1687,10 +1688,10 @@
                 if (!confirm("目前已有湯圓種類，匯入預設組會合併/覆蓋同名項目，確定繼續？")) return;
             }
             const defaults = {
-                ty_normal: { name: "普通白湯圓", image: "", weight: 60, prizeId: "", isDefaultConsolation: true },
-                ty_sesame: { name: "芝麻黃金湯圓", image: "", weight: 25, prizeId: "", isDefaultConsolation: false },
-                ty_matcha: { name: "抹茶招財湯圓", image: "", weight: 10, prizeId: "", isDefaultConsolation: false },
-                ty_taro: { name: "芋泥大獎湯圓", image: "", weight: 5, prizeId: "", isDefaultConsolation: false }
+                ty_normal: { name: "普通白湯圓", image: "", quantity: 10, prizeId: "", isDefaultConsolation: true },
+                ty_sesame: { name: "芝麻黃金湯圓", image: "", quantity: 3, prizeId: "", isDefaultConsolation: false },
+                ty_matcha: { name: "抹茶招財湯圓", image: "", quantity: 2, prizeId: "", isDefaultConsolation: false },
+                ty_taro: { name: "芋泥大獎湯圓", image: "", quantity: 1, prizeId: "", isDefaultConsolation: false }
             };
             for (const [id, data] of Object.entries(defaults)) {
                 await set(ref(db, `tangyuanTypes/${id}`), data);
@@ -1711,10 +1712,12 @@
                 const disp = t.image ? `<img src="${t.image}" class="thumb inline-block" alt="">` : `<div class="thumb bg-amber-50 inline-flex items-center justify-center text-xl">🍡</div>`;
                 const pName = t.prizeId && prizesData?.[t.prizeId]?.name ? prizesData[t.prizeId].name : (t.isDefaultConsolation ? "銘謝惠顧" : "銘謝惠顧（未綁定獎品）");
                 const badge = t.isDefaultConsolation ? '<span class="badge badge-amber">普通湯圓</span>' : '<span class="badge badge-purple">特色湯圓</span>';
+                const qty = Math.max(0, Math.floor(Number(t.quantity) || 0));
+                const qtyBadge = `<span class="badge ${qty > 0 ? 'badge-green' : 'badge-red'}">${qty} 顆</span>`;
                 return `<tr>
                     <td>${disp}</td>
                     <td><div class="font-bold">${t.name || id}</div><div class="text-xs text-gray-400">${id}</div></td>
-                    <td>${t.weight ?? 0}</td>
+                    <td>${qtyBadge}</td>
                     <td class="font-bold text-rose-600">${pName}</td>
                     <td>${badge}</td>
                     <td class="space-x-1 whitespace-nowrap">
