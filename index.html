@@ -58,6 +58,8 @@
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
         .btn-primary { background: #4f46e5; color: white; }
         .btn-primary:hover:not(:disabled) { background: #4338ca; }
+        .btn-info { background: #0ea5e9; color: white; }
+        .btn-info:hover:not(:disabled) { background: #0284c7; }
         .btn-success { background: #10b981; color: white; }
         .btn-success:hover:not(:disabled) { background: #059669; }
         .btn-warning { background: #f59e0b; color: white; }
@@ -186,10 +188,10 @@
                             <input type="number" id="defaultMaxDrawsInput" class="input-box" min="0" max="999" value="1">
                         </div>
 
-<div>
-    <label class="block text-xs font-bold text-gray-600 mb-1">預設每人可玩保齡球場數（0 表示不限制）</label>
-    <input type="number" id="defaultMaxBowlingGamesInput" class="input-box" min="0" max="999" value="0">
-</div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1">預設每人可玩保齡球場數（0 表示不限制）</label>
+                            <input type="number" id="defaultMaxBowlingGamesInput" class="input-box" min="0" max="999" value="0">
+                        </div>
                         
                         <button onclick="saveGlobalSettings()" class="btn btn-primary w-full">💾 儲存全域設定</button>
                     </div>
@@ -198,71 +200,71 @@
                 <div class="card">
                     <div class="section-title">🔊 音效網址設定（留空則使用預設/無聲）</div>
                     <div class="space-y-2.5 text-xs">
-    <div>
-        <label class="block font-bold text-gray-600 mb-1">扭蛋轉動音效 URL</label>
-        <div class="flex gap-2">
-            <input type="text" id="soundCrankInput" class="input-box flex-1" placeholder="https://.../crank.mp3">
-            <button onclick="openCloudinaryUpload('soundCrankInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-        </div>
-    </div>
-    <div>
-        <label class="block font-bold text-gray-600 mb-1">中獎慶祝音效 URL</label>
-        <div class="flex gap-2">
-            <input type="text" id="soundWinInput" class="input-box flex-1" placeholder="https://.../win.mp3">
-            <button onclick="openCloudinaryUpload('soundWinInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-        </div>
-    </div>
-    <div>
-        <label class="block font-bold text-gray-600 mb-1">拉霸啟動音效 URL</label>
-        <div class="flex gap-2">
-            <input type="text" id="soundSlotInput" class="input-box flex-1" placeholder="https://.../slot.mp3">
-            <button onclick="openCloudinaryUpload('soundSlotInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-        </div>
-    </div>
-    <div>
-        <label class="block font-bold text-gray-600 mb-1">彈珠發射/傳送音效 URL</label>
-        <div class="flex gap-2">
-            <input type="text" id="soundPachinkoInput" class="input-box flex-1" placeholder="https://.../pachinko.mp3">
-            <button onclick="openCloudinaryUpload('soundPachinkoInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-        </div>
-    </div>
-    <div>
-        <label class="block font-bold text-gray-600 mb-1">碰撞/打擊音效 URL</label>
-        <div class="flex gap-2">
-            <input type="text" id="soundPegInput" class="input-box flex-1" placeholder="https://.../peg.mp3">
-            <button onclick="openCloudinaryUpload('soundPegInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-        </div>
-    </div>
-    <div>
-    <label class="block font-bold text-gray-600 mb-1">🎳 保齡球發球音效 URL</label>
-    <div class="flex gap-2">
-        <input type="text" id="soundBowlingLaunchInput" class="input-box flex-1" placeholder="https://.../launch.mp3">
-        <button onclick="openCloudinaryUpload('soundBowlingLaunchInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-    </div>
-</div>
-<div>
-    <label class="block font-bold text-gray-600 mb-1">🎳 球撞球瓶音效 URL</label>
-    <div class="flex gap-2">
-        <input type="text" id="soundBowlingHitInput" class="input-box flex-1" placeholder="https://.../hit.mp3">
-        <button onclick="openCloudinaryUpload('soundBowlingHitInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-    </div>
-</div>
-<div>
-    <label class="block font-bold text-gray-600 mb-1">🎳 球瓶互撞音效 URL</label>
-    <div class="flex gap-2">
-        <input type="text" id="soundBowlingPinHitInput" class="input-box flex-1" placeholder="https://.../pinhit.mp3">
-        <button onclick="openCloudinaryUpload('soundBowlingPinHitInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-    </div>
-</div>
-    <div>
-        <label class="block font-bold text-gray-600 mb-1">🥣 撈湯圓音效 URL</label>
-        <div class="flex gap-2">
-            <input type="text" id="soundTangyuanScoopInput" class="input-box flex-1" placeholder="https://.../scoop.mp3">
-            <button onclick="openCloudinaryUpload('soundTangyuanScoopInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-        </div>
-    </div>
-    <button onclick="saveSoundSettings()" class="btn btn-success w-full mt-2">💾 儲存音效設定</button>
-</div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">扭蛋轉動音效 URL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="soundCrankInput" class="input-box flex-1" placeholder="https://.../crank.mp3">
+                                <button onclick="openCloudinaryUpload('soundCrankInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">中獎慶祝音效 URL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="soundWinInput" class="input-box flex-1" placeholder="https://.../win.mp3">
+                                <button onclick="openCloudinaryUpload('soundWinInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">拉霸啟動音效 URL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="soundSlotInput" class="input-box flex-1" placeholder="https://.../slot.mp3">
+                                <button onclick="openCloudinaryUpload('soundSlotInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">彈珠發射/傳送音效 URL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="soundPachinkoInput" class="input-box flex-1" placeholder="https://.../pachinko.mp3">
+                                <button onclick="openCloudinaryUpload('soundPachinkoInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">碰撞/打擊音效 URL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="soundPegInput" class="input-box flex-1" placeholder="https://.../peg.mp3">
+                                <button onclick="openCloudinaryUpload('soundPegInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">🎳 保齡球發球音效 URL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="soundBowlingLaunchInput" class="input-box flex-1" placeholder="https://.../launch.mp3">
+                                <button onclick="openCloudinaryUpload('soundBowlingLaunchInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">🎳 球撞球瓶音效 URL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="soundBowlingHitInput" class="input-box flex-1" placeholder="https://.../hit.mp3">
+                                <button onclick="openCloudinaryUpload('soundBowlingHitInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">🎳 球瓶互撞音效 URL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="soundBowlingPinHitInput" class="input-box flex-1" placeholder="https://.../pinhit.mp3">
+                                <button onclick="openCloudinaryUpload('soundBowlingPinHitInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-600 mb-1">🥣 撈湯圓音效 URL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="soundTangyuanScoopInput" class="input-box flex-1" placeholder="https://.../scoop.mp3">
+                                <button onclick="openCloudinaryUpload('soundTangyuanScoopInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                            </div>
+                        </div>
+                        <button onclick="saveSoundSettings()" class="btn btn-success w-full mt-2">💾 儲存音效設定</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -283,9 +285,9 @@
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">圖片網址（選填）</label>
                         <div class="flex gap-2">
-    <input type="text" id="prizeImageInput" class="input-box flex-1" placeholder="https://...">
-    <button onclick="openCloudinaryUpload('prizeImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-</div>
+                            <input type="text" id="prizeImageInput" class="input-box flex-1" placeholder="https://...">
+                            <button onclick="openCloudinaryUpload('prizeImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">剩餘數量</label>
@@ -345,20 +347,20 @@
             </div>
         </div>
 
-<!-- 2.5 群組與名單管理 -->
-<div id="tabGroups" class="hidden">
-    <div class="card">
-        <div class="section-title">
-            <span>🏷️ 群組與名單管理</span>
-            <div class="flex gap-2">
-                <button onclick="seedDefaultGroups()" class="btn btn-warning text-xs">🌱 匯入預設群組</button>
-                <button onclick="addGroup()" class="btn btn-success text-xs">➕ 新增群組</button>
+        <!-- 2.5 群組與名單管理 -->
+        <div id="tabGroups" class="hidden">
+            <div class="card">
+                <div class="section-title">
+                    <span>🏷️ 群組與名單管理</span>
+                    <div class="flex gap-2">
+                        <button onclick="seedDefaultGroups()" class="btn btn-warning text-xs">🌱 匯入預設群組</button>
+                        <button onclick="addGroup()" class="btn btn-success text-xs">➕ 新增群組</button>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mb-3">設定群組密語與成員名單，前台玩家將依據此設定解鎖對應的玩家名單。</p>
+                <div id="groupsEditorContainer" class="space-y-4"></div>
             </div>
         </div>
-        <p class="text-xs text-gray-500 mb-3">設定群組密語與成員名單，前台玩家將依據此設定解鎖對應的玩家名單。</p>
-        <div id="groupsEditorContainer" class="space-y-4"></div>
-    </div>
-</div>
         
         <!-- 3. 玩家次數與狀態 -->
         <div id="tabPlayers" class="hidden">
@@ -410,9 +412,9 @@
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">圖片網址（選填）</label>
                         <div class="flex gap-2">
-    <input type="text" id="slotSymImageInput" class="input-box flex-1" placeholder="https://...">
-    <button onclick="openCloudinaryUpload('slotSymImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-</div>
+                            <input type="text" id="slotSymImageInput" class="input-box flex-1" placeholder="https://...">
+                            <button onclick="openCloudinaryUpload('slotSymImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">權重 *</label>
@@ -458,9 +460,9 @@
                     <div class="md:col-span-2">
                         <label class="block text-xs font-bold text-gray-600 mb-1">自訂倉鼠圖片網址（留空使用內建倉鼠繪圖）</label>
                         <div class="flex gap-2">
-    <input type="text" id="pachinkoHamsterImageInput" class="input-box flex-1" placeholder="https://...">
-    <button onclick="openCloudinaryUpload('pachinkoHamsterImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-</div>
+                            <input type="text" id="pachinkoHamsterImageInput" class="input-box flex-1" placeholder="https://...">
+                            <button onclick="openCloudinaryUpload('pachinkoHamsterImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
                     </div>
                 </div>
 
@@ -477,7 +479,7 @@
             </div>
         </div>
 
-<!-- 6. 保齡球設定與排行 -->
+        <!-- 6. 保齡球設定與排行 -->
         <div id="tabBowling" class="hidden">
             <div class="card">
                 <div class="section-title">🎳 保齡球規則、瓶數（1~100瓶）、自訂圖與移動障礙物設定</div>
@@ -501,23 +503,23 @@
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">自訂保齡球圖片 URL（留空為3D球）</label>
                         <div class="flex gap-2">
-    <input type="text" id="bowlingBallImageInput" class="input-box flex-1" placeholder="https://...">
-    <button onclick="openCloudinaryUpload('bowlingBallImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-</div>
+                            <input type="text" id="bowlingBallImageInput" class="input-box flex-1" placeholder="https://...">
+                            <button onclick="openCloudinaryUpload('bowlingBallImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-600 mb-1">自訂球瓶圖片 URL（留空為3D球瓶）</label>
                         <div class="flex gap-2">
-    <input type="text" id="bowlingPinImageInput" class="input-box flex-1" placeholder="https://...">
-    <button onclick="openCloudinaryUpload('bowlingPinImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-</div>
+                            <input type="text" id="bowlingPinImageInput" class="input-box flex-1" placeholder="https://...">
+                            <button onclick="openCloudinaryUpload('bowlingPinImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-xs font-bold text-gray-600 mb-1">自訂移動障礙物圖片 URL（留空為倉鼠）</label>
                         <div class="flex gap-2">
-    <input type="text" id="bowlingMouseImageInput" class="input-box flex-1" placeholder="https://...">
-    <button onclick="openCloudinaryUpload('bowlingMouseImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-</div>
+                            <input type="text" id="bowlingMouseImageInput" class="input-box flex-1" placeholder="https://...">
+                            <button onclick="openCloudinaryUpload('bowlingMouseImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
                     </div>
                 </div>
 
@@ -681,9 +683,9 @@
                         <input type="number" id="shopItemCostInput" class="input-box" min="0" placeholder="所需點數 *" value="10">
                         <input type="number" id="shopItemStockInput" class="input-box" min="0" placeholder="庫存數量 *" value="5">
                         <div class="flex gap-2 sm:col-span-2">
-    <input type="text" id="shopItemImageInput" class="input-box flex-1" placeholder="商品圖片網址（選填）">
-    <button onclick="openCloudinaryUpload('shopItemImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
-</div>
+                            <input type="text" id="shopItemImageInput" class="input-box flex-1" placeholder="商品圖片網址（選填）">
+                            <button onclick="openCloudinaryUpload('shopItemImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
                     </div>
                     <button onclick="saveShopItem()" class="btn btn-success w-full mb-4">💾 儲存兌換商品</button>
 
@@ -765,7 +767,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
-        import { getDatabase, ref, onValue, set, update, remove, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+        import { getDatabase, ref, get, onValue, set, update, remove, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
         import { getAuth, signInWithEmailAndPassword, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
 
         const firebaseConfig = {
@@ -774,30 +776,39 @@
             databaseURL: "https://daidaikunbao-default-rtdb.firebaseio.com/"
         };
 
-        // Cloudinary 上傳設定（請替換成你剛剛取得的資訊）
-const CLOUDINARY_CLOUD_NAME = "ypveg7ny"; // 替換成你的 Cloud Name
-const CLOUDINARY_UPLOAD_PRESET = "DaiDai"; // 替換成你的 Upload Preset
+        // Cloudinary 上傳設定
+        const CLOUDINARY_CLOUD_NAME = "ypveg7ny";
+        const CLOUDINARY_UPLOAD_PRESET = "DaiDai";
 
-window.openCloudinaryUpload = function(targetInputId) {
-    const widget = cloudinary.createUploadWidget({
-        cloudName: CLOUDINARY_CLOUD_NAME,
-        uploadPreset: CLOUDINARY_UPLOAD_PRESET,
-        sources: ['local', 'url', 'camera'],
-        multiple: false,
-        maxFileSize: 5000000,
-        clientAllowedFormats: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'webm', 'mp3', 'wav', 'ogg', 'aac'],
-        theme: 'purple'
-    }, (error, result) => {
-        if (!error && result && result.event === "success") {
-            const input = document.getElementById(targetInputId);
-            if (input) {
-                input.value = result.info.secure_url;
-                alert("✅ 上傳成功！網址已自動填入。");
-            }
+        function escapeAttr(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "\\'")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
         }
-    });
-    widget.open();
-};
+
+        window.openCloudinaryUpload = function(targetInputId) {
+            const widget = cloudinary.createUploadWidget({
+                cloudName: CLOUDINARY_CLOUD_NAME,
+                uploadPreset: CLOUDINARY_UPLOAD_PRESET,
+                sources: ['local', 'url', 'camera'],
+                multiple: false,
+                maxFileSize: 5000000,
+                clientAllowedFormats: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'webm', 'mp3', 'wav', 'ogg', 'aac'],
+                theme: 'purple'
+            }, (error, result) => {
+                if (!error && result && result.event === "success") {
+                    const input = document.getElementById(targetInputId);
+                    if (input) {
+                        input.value = result.info.secure_url;
+                        alert("✅ 上傳成功！網址已自動填入。");
+                    }
+                }
+            });
+            widget.open();
+        };
         
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
@@ -830,32 +841,28 @@ window.openCloudinaryUpload = function(targetInputId) {
         }
 
         window.loginAdmin = async function() {
-    // 請將這裡的 email 換成你在步驟 2 設定的管理員 Email
-    const adminEmail = "gotye6170@gmail.com"; 
-    const pass = document.getElementById("adminPassInput").value;
-    const errEl = document.getElementById("loginError");
-    
-    if (!pass) { 
-        errEl.innerText = "請輸入密碼"; 
-        return; 
-    }
-    
-    errEl.innerText = "登入中...";
-    
-    try {
-        // 使用 Firebase 官方的 Email/Password 登入
-        await signInWithEmailAndPassword(auth, adminEmail, pass);
-        
-        // 登入成功，記錄狀態並切換畫面
-        sessionStorage.setItem("daidai_admin_authed", "1");
-        document.getElementById("loginCard").classList.add("hidden");
-        document.getElementById("adminDashboard").classList.remove("hidden");
-        startListeners();
-    } catch (error) {
-        console.error("登入失敗:", error);
-        errEl.innerText = "帳號或密碼錯誤，請重試。";
-    }
-};
+            const adminEmail = "gotye6170@gmail.com";
+            const pass = document.getElementById("adminPassInput").value;
+            const errEl = document.getElementById("loginError");
+            
+            if (!pass) { 
+                errEl.innerText = "請輸入密碼"; 
+                return; 
+            }
+            
+            errEl.innerText = "登入中...";
+            
+            try {
+                await signInWithEmailAndPassword(auth, adminEmail, pass);
+                sessionStorage.setItem("daidai_admin_authed", "1");
+                document.getElementById("loginCard").classList.add("hidden");
+                document.getElementById("adminDashboard").classList.remove("hidden");
+                startListeners();
+            } catch (error) {
+                console.error("登入失敗:", error);
+                errEl.innerText = "帳號或密碼錯誤，請重試。";
+            }
+        };
 
         window.logoutAdmin = function() {
             sessionStorage.removeItem("daidai_admin_authed");
@@ -886,39 +893,40 @@ window.openCloudinaryUpload = function(targetInputId) {
             });
 
             onValue(ref(db, "settings/global"), (snap) => {
-    const g = snap.val() || {};
-    const sel = document.getElementById("gameModeSelect");
-    const maxInp = document.getElementById("defaultMaxDrawsInput");
-    const maxBowlingInp = document.getElementById("defaultMaxBowlingGamesInput");
-    if (sel && g.gameMode) sel.value = g.gameMode;
-    if (maxInp && g.maxDraws !== undefined) maxInp.value = g.maxDraws;
-    if (maxBowlingInp && g.maxBowlingGames !== undefined) maxBowlingInp.value = g.maxBowlingGames;
-});
+                const g = snap.val() || {};
+                const sel = document.getElementById("gameModeSelect");
+                const maxInp = document.getElementById("defaultMaxDrawsInput");
+                const maxBowlingInp = document.getElementById("defaultMaxBowlingGamesInput");
+                if (sel && g.gameMode) sel.value = g.gameMode;
+                if (maxInp && g.maxDraws !== undefined) maxInp.value = g.maxDraws;
+                if (maxBowlingInp && g.maxBowlingGames !== undefined) maxBowlingInp.value = g.maxBowlingGames;
+            });
 
             onValue(ref(db, "settings/sounds"), (snap) => {
-    const s = snap.val() || {};
-    const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ""; };
-    setVal("soundCrankInput", s.crank);
-    setVal("soundWinInput", s.win);
-    setVal("soundSlotInput", s.slot);
-    setVal("soundPachinkoInput", s.pachinko);
-    setVal("soundPegInput", s.peg);
-    setVal("soundBowlingLaunchInput", s.bowlingLaunch);
-    setVal("soundBowlingHitInput", s.bowlingHit);
-    setVal("soundBowlingPinHitInput", s.bowlingPinHit);
-    setVal("soundTangyuanScoopInput", s.tangyuanScoop);
-});
+                const s = snap.val() || {};
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ""; };
+                setVal("soundCrankInput", s.crank);
+                setVal("soundWinInput", s.win);
+                setVal("soundSlotInput", s.slot);
+                setVal("soundPachinkoInput", s.pachinko);
+                setVal("soundPegInput", s.peg);
+                setVal("soundBowlingLaunchInput", s.bowlingLaunch);
+                setVal("soundBowlingHitInput", s.bowlingHit);
+                setVal("soundBowlingPinHitInput", s.bowlingPinHit);
+                setVal("soundTangyuanScoopInput", s.tangyuanScoop);
+            });
 
-onValue(ref(db, "groupSettings"), (snap) => {
-    groupSettingsData = snap.val() || {};
-    renderGroupsEditor();
-    renderPlayerTable(); // 同步更新玩家列表
-});
+            onValue(ref(db, "groupSettings"), (snap) => {
+                groupSettingsData = snap.val() || {};
+                renderGroupsEditor();
+                renderPlayerTable();
+            });
             
             onValue(ref(db, "prizes"), (snap) => {
                 prizesData = snap.val() || {};
                 renderPrizeTable();
                 refreshPrizeDropdowns();
+                renderTangyuanTypesTable();
             });
 
             onValue(ref(db, "playedUsers"), (snap) => {
@@ -937,9 +945,9 @@ onValue(ref(db, "groupSettings"), (snap) => {
             });
 
             onValue(ref(db, "bowlingLimits"), (snap) => {
-    bowlingLimitsData = snap.val() || {};
-    renderPlayerTable();
-});
+                bowlingLimitsData = snap.val() || {};
+                renderPlayerTable();
+            });
 
             onValue(ref(db, "slotSettings"), (snap) => {
                 const s = snap.val() || {};
@@ -1028,43 +1036,44 @@ onValue(ref(db, "groupSettings"), (snap) => {
         }
 
         onAuthStateChanged(auth, (user) => {
-            if (!user) {
-                signInAnonymously(auth).catch(err => console.error(err));
-            }
-            if (sessionStorage.getItem("daidai_admin_authed") === "1") {
+            if (sessionStorage.getItem("daidai_admin_authed") === "1" && user) {
                 document.getElementById("loginCard").classList.add("hidden");
                 document.getElementById("adminDashboard").classList.remove("hidden");
                 startListeners();
+            } else if (!user && sessionStorage.getItem("daidai_admin_authed") !== "1") {
+                // 等待使用者於登入表單輸入管理員密碼，避免匿名登入覆蓋權限
+                document.getElementById("loginCard").classList.remove("hidden");
+                document.getElementById("adminDashboard").classList.add("hidden");
             }
         });
 
-// ---------- 1. 總覽與音效 ----------
+        // ---------- 1. 總覽與音效 ----------
         window.toggleSiteClosed = async function() {
             await set(ref(db, "settings/closed"), !isSiteClosed);
         };
 
         window.saveGlobalSettings = async function() {
-    const gameMode = document.getElementById("gameModeSelect").value;
-    const maxDraws = Math.max(0, Number(document.getElementById("defaultMaxDrawsInput").value) || 0);
-    const maxBowlingGames = Math.max(0, Number(document.getElementById("defaultMaxBowlingGamesInput").value) || 0);
-    await update(ref(db, "settings/global"), { gameMode, maxDraws, maxBowlingGames });
-    alert("✅ 全域設定已儲存");
-};
+            const gameMode = document.getElementById("gameModeSelect").value;
+            const maxDraws = Math.max(0, Number(document.getElementById("defaultMaxDrawsInput").value) || 0);
+            const maxBowlingGames = Math.max(0, Number(document.getElementById("defaultMaxBowlingGamesInput").value) || 0);
+            await update(ref(db, "settings/global"), { gameMode, maxDraws, maxBowlingGames });
+            alert("✅ 全域設定已儲存");
+        };
 
         window.saveSoundSettings = async function() {
-    await set(ref(db, "settings/sounds"), {
-        crank: document.getElementById("soundCrankInput").value.trim(),
-        win: document.getElementById("soundWinInput").value.trim(),
-        slot: document.getElementById("soundSlotInput").value.trim(),
-        pachinko: document.getElementById("soundPachinkoInput").value.trim(),
-        peg: document.getElementById("soundPegInput").value.trim(),
-        bowlingLaunch: document.getElementById("soundBowlingLaunchInput").value.trim(),
-        bowlingHit: document.getElementById("soundBowlingHitInput").value.trim(),
-        bowlingPinHit: document.getElementById("soundBowlingPinHitInput").value.trim(),
-        tangyuanScoop: document.getElementById("soundTangyuanScoopInput").value.trim()
-    });
-    alert("✅ 音效設定已儲存");
-};
+            await set(ref(db, "settings/sounds"), {
+                crank: document.getElementById("soundCrankInput").value.trim(),
+                win: document.getElementById("soundWinInput").value.trim(),
+                slot: document.getElementById("soundSlotInput").value.trim(),
+                pachinko: document.getElementById("soundPachinkoInput").value.trim(),
+                peg: document.getElementById("soundPegInput").value.trim(),
+                bowlingLaunch: document.getElementById("soundBowlingLaunchInput").value.trim(),
+                bowlingHit: document.getElementById("soundBowlingHitInput").value.trim(),
+                bowlingPinHit: document.getElementById("soundBowlingPinHitInput").value.trim(),
+                tangyuanScoop: document.getElementById("soundTangyuanScoopInput").value.trim()
+            });
+            alert("✅ 音效設定已儲存");
+        };
 
         // ---------- 2. 獎品與序號管理 ----------
         window.clearPrizeForm = function() {
@@ -1134,6 +1143,7 @@ onValue(ref(db, "groupSettings"), (snap) => {
             tbody.innerHTML = entries.map(([id, p]) => {
                 const thumb = p.image ? `<img src="${p.image}" class="thumb" alt="">` : `<div class="thumb bg-slate-100 flex items-center justify-center">🎁</div>`;
                 const gText = Array.isArray(p.groups) && p.groups.length ? p.groups.join(", ") : "全部";
+                const safeId = escapeAttr(id);
                 return `<tr>
                     <td>${thumb}</td>
                     <td><div class="font-bold">${p.name || id}</div><div class="text-xs text-gray-400">${id}</div></td>
@@ -1142,9 +1152,9 @@ onValue(ref(db, "groupSettings"), (snap) => {
                     <td>${p.minPoints || 0} ~ ${p.maxPoints || 0}</td>
                     <td><span class="badge badge-blue">${gText}</span></td>
                     <td class="space-x-1 whitespace-nowrap">
-                        <button onclick="editPrizeForm('${id}')" class="btn btn-secondary text-xs">編輯</button>
-                        <button onclick="openCodesModal('${id}')" class="btn btn-warning text-xs">序號</button>
-                        <button onclick="deletePrize('${id}')" class="btn btn-danger text-xs">刪除</button>
+                        <button onclick="editPrizeForm('${safeId}')" class="btn btn-secondary text-xs">編輯</button>
+                        <button onclick="openCodesModal('${safeId}')" class="btn btn-warning text-xs">序號</button>
+                        <button onclick="deletePrize('${safeId}')" class="btn btn-danger text-xs">刪除</button>
                     </td>
                 </tr>`;
             }).join("");
@@ -1160,7 +1170,6 @@ onValue(ref(db, "groupSettings"), (snap) => {
             currentCodesPrizeId = prizeId;
             const p = prizesData[prizeId] || {};
             document.getElementById("codesModalTitle").innerText = `🎟️ 序號管理：${p.name || prizeId}`;
-            const { get } = await import("https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js");
             const snap = await get(ref(db, `prizeCodes/${prizeId}`));
             const val = snap.val();
             const lines = Array.isArray(val) ? val : (val && typeof val === "object" ? Object.values(val) : []);
@@ -1181,173 +1190,173 @@ onValue(ref(db, "groupSettings"), (snap) => {
             closeCodesModal();
         };
 
-// ---------- 2.5 群組與名單管理 ----------
-function getDynamicAllPlayerNames() {
-    const names = new Set();
-    Object.values(groupSettingsData).forEach(g => {
-        if (g && Array.isArray(g.members)) g.members.forEach(m => names.add(m));
-    });
-    return Array.from(names);
-}
-
-function renderGroupsEditor() {
-    const container = document.getElementById("groupsEditorContainer");
-    if (!container) return;
-    const entries = Object.entries(groupSettingsData);
-    if (!entries.length) {
-        container.innerHTML = '<p class="text-center text-gray-400 py-6">尚無群組，請點擊「新增群組」或「匯入預設群組」</p>';
-        return;
-    }
-    container.innerHTML = entries.map(([groupName, g]) => {
-        const members = Array.isArray(g.members) ? g.members : [];
-        const memberChips = members.map(m => 
-            `<span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg text-xs font-bold">
-                ${m}
-                <button onclick="removeMemberFromGroup('${groupName.replace(/'/g,"\\'")}', '${m.replace(/'/g,"\\'")}')" class="text-rose-500 hover:text-rose-700 leading-none">×</button>
-            </span>`
-        ).join("") || '<span class="text-xs text-gray-400">尚無成員</span>';
-        const safeGroupName = groupName.replace(/'/g,"\\'");
-        return `<div class="pachinko-bin-card">
-            <div class="flex flex-wrap items-center gap-2 mb-2">
-                <span class="text-xs font-bold text-gray-500">群組名稱：</span>
-                <input type="text" value="${groupName}" id="grpName_${groupName}" class="input-box py-1 text-sm font-black flex-1 min-w-[120px]">
-                <button onclick="renameGroup('${safeGroupName}')" class="btn btn-secondary text-xs">更名</button>
-                <button onclick="deleteGroup('${safeGroupName}')" class="btn btn-danger text-xs">刪除群組</button>
-            </div>
-            <div class="mb-3">
-                <label class="block text-xs font-bold text-gray-600 mb-1">🔑 群組密語</label>
-                <div class="flex gap-2">
-                    <input type="text" value="${(g.password || '').replace(/"/g,'&quot;')}" id="grpPass_${groupName}" class="input-box py-1 text-sm flex-1" placeholder="輸入密語（前台玩家需輸入此密語解鎖）">
-                    <button onclick="saveGroupPassword('${safeGroupName}')" class="btn btn-primary text-xs">儲存密語</button>
-                </div>
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">👥 成員名單（${members.length} 人）</label>
-                <div class="flex flex-wrap gap-1.5 mb-2 p-2 bg-white rounded-lg min-h-[40px]">${memberChips}</div>
-                <div class="flex gap-2">
-                    <input type="text" id="newMember_${groupName}" class="input-box py-1 text-sm flex-1" placeholder="輸入新成員名字" onkeydown="if(event.key==='Enter') addMemberToGroup('${safeGroupName}')">
-                    <button onclick="addMemberToGroup('${safeGroupName}')" class="btn btn-success text-xs">加入</button>
-                </div>
-            </div>
-        </div>`;
-    }).join("");
-}
-
-window.addGroup = async function() {
-    const name = prompt("請輸入新群組名稱：");
-    if (!name || !name.trim()) return;
-    const trimmed = name.trim();
-    if (groupSettingsData[trimmed]) {
-        alert("此群組名稱已存在");
-        return;
-    }
-    await set(ref(db, `groupSettings/${trimmed}`), { password: "", members: [] });
-    alert(`✅ 已新增群組「${trimmed}」`);
-};
-
-window.deleteGroup = async function(name) {
-    if (!confirm(`確定要刪除群組「${name}」嗎？此操作無法復原。`)) return;
-    await remove(ref(db, `groupSettings/${name}`));
-};
-
-window.renameGroup = async function(oldName) {
-    const newNameEl = document.getElementById(`grpName_${oldName}`);
-    const newName = newNameEl.value.trim();
-    if (!newName) { alert("群組名稱不可為空"); return; }
-    if (newName === oldName) return;
-    if (groupSettingsData[newName]) { alert("此群組名稱已存在"); return; }
-    const oldData = groupSettingsData[oldName];
-    await set(ref(db, `groupSettings/${newName}`), oldData);
-    await remove(ref(db, `groupSettings/${oldName}`));
-    alert(`✅ 已將群組「${oldName}」更名為「${newName}」`);
-};
-
-window.saveGroupPassword = async function(name) {
-    const pass = document.getElementById(`grpPass_${name}`).value;
-    await update(ref(db, `groupSettings/${name}`), { password: pass });
-    alert(`✅ 已更新群組「${name}」的密語`);
-};
-
-window.addMemberToGroup = async function(groupName) {
-    const input = document.getElementById(`newMember_${groupName}`);
-    const member = input.value.trim();
-    if (!member) return;
-    const g = groupSettingsData[groupName];
-    const members = Array.isArray(g.members) ? [...g.members] : [];
-    if (members.includes(member)) {
-        alert("此成員已存在於此群組");
-        return;
-    }
-    // 檢查是否在其他群組
-    for (const [gName, gData] of Object.entries(groupSettingsData)) {
-        if (gName === groupName) continue;
-        if (Array.isArray(gData.members) && gData.members.includes(member)) {
-            if (!confirm(`「${member}」目前屬於群組「${gName}」，確定要移動到此群組嗎？`)) return;
-            const oldMembers = gData.members.filter(m => m !== member);
-            await update(ref(db, `groupSettings/${gName}`), { members: oldMembers });
-            break;
+        // ---------- 2.5 群組與名單管理 ----------
+        function getDynamicAllPlayerNames() {
+            const names = new Set();
+            Object.values(groupSettingsData).forEach(g => {
+                if (g && Array.isArray(g.members)) g.members.forEach(m => names.add(m));
+            });
+            return Array.from(names);
         }
-    }
-    members.push(member);
-    await update(ref(db, `groupSettings/${groupName}`), { members });
-    input.value = "";
-};
 
-window.removeMemberFromGroup = async function(groupName, member) {
-    if (!confirm(`確定要將「${member}」從群組「${groupName}」移除嗎？`)) return;
-    const g = groupSettingsData[groupName];
-    const members = (Array.isArray(g.members) ? g.members : []).filter(m => m !== member);
-    await update(ref(db, `groupSettings/${groupName}`), { members });
-};
+        function renderGroupsEditor() {
+            const container = document.getElementById("groupsEditorContainer");
+            if (!container) return;
+            const entries = Object.entries(groupSettingsData);
+            if (!entries.length) {
+                container.innerHTML = '<p class="text-center text-gray-400 py-6">尚無群組，請點擊「新增群組」或「匯入預設群組」</p>';
+                return;
+            }
+            container.innerHTML = entries.map(([groupName, g]) => {
+                const members = Array.isArray(g.members) ? g.members : [];
+                const safeGroupName = escapeAttr(groupName);
+                const memberChips = members.map(m => 
+                    `<span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg text-xs font-bold">
+                        ${m}
+                        <button onclick="removeMemberFromGroup('${safeGroupName}', '${escapeAttr(m)}')" class="text-rose-500 hover:text-rose-700 leading-none">×</button>
+                    </span>`
+                ).join("") || '<span class="text-xs text-gray-400">尚無成員</span>';
+                return `<div class="pachinko-bin-card">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span class="text-xs font-bold text-gray-500">群組名稱：</span>
+                        <input type="text" value="${escapeAttr(groupName)}" id="grpName_${groupName}" class="input-box py-1 text-sm font-black flex-1 min-w-[120px]">
+                        <button onclick="renameGroup('${safeGroupName}')" class="btn btn-secondary text-xs">更名</button>
+                        <button onclick="deleteGroup('${safeGroupName}')" class="btn btn-danger text-xs">刪除群組</button>
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">🔑 群組密語</label>
+                        <div class="flex gap-2">
+                            <input type="text" value="${(g.password || '').replace(/"/g,'&quot;')}" id="grpPass_${groupName}" class="input-box py-1 text-sm flex-1" placeholder="輸入密語（前台玩家需輸入此密語解鎖）">
+                            <button onclick="saveGroupPassword('${safeGroupName}')" class="btn btn-primary text-xs">儲存密語</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">👥 成員名單（${members.length} 人）</label>
+                        <div class="flex flex-wrap gap-1.5 mb-2 p-2 bg-white rounded-lg min-h-[40px]">${memberChips}</div>
+                        <div class="flex gap-2">
+                            <input type="text" id="newMember_${groupName}" class="input-box py-1 text-sm flex-1" placeholder="輸入新成員名字" onkeydown="if(event.key==='Enter') addMemberToGroup('${safeGroupName}')">
+                            <button onclick="addMemberToGroup('${safeGroupName}')" class="btn btn-success text-xs">加入</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join("");
+        }
 
-window.seedDefaultGroups = async function() {
-    if (Object.keys(groupSettingsData).length > 0) {
-        if (!confirm("目前已有群組資料，匯入預設群組會「合併」到現有資料中（相同名稱的群組會被覆蓋）。確定要繼續嗎？")) return;
-    }
-    const defaults = {
-        "皮皮": { password: "皮皮888", members: ["貝果", "怡蒨", "７７", "安鴻", "當家", "立涵"] },
-        "GM": { password: "龜蜜888", members: ["皮夾", "睏寶", "伶", "昀", "瑜"] }
-    };
-    for (const [name, data] of Object.entries(defaults)) {
-        await set(ref(db, `groupSettings/${name}`), data);
-    }
-    alert("✅ 已匯入預設群組資料");
-};
+        window.addGroup = async function() {
+            const name = prompt("請輸入新群組名稱：");
+            if (!name || !name.trim()) return;
+            const trimmed = name.trim();
+            if (groupSettingsData[trimmed]) {
+                alert("此群組名稱已存在");
+                return;
+            }
+            await set(ref(db, `groupSettings/${trimmed}`), { password: "", members: [] });
+            alert(`✅ 已新增群組「${trimmed}」`);
+        };
+
+        window.deleteGroup = async function(name) {
+            if (!confirm(`確定要刪除群組「${name}」嗎？此操作無法復原。`)) return;
+            await remove(ref(db, `groupSettings/${name}`));
+        };
+
+        window.renameGroup = async function(oldName) {
+            const newNameEl = document.getElementById(`grpName_${oldName}`);
+            const newName = newNameEl.value.trim();
+            if (!newName) { alert("群組名稱不可為空"); return; }
+            if (newName === oldName) return;
+            if (groupSettingsData[newName]) { alert("此群組名稱已存在"); return; }
+            const oldData = groupSettingsData[oldName];
+            await set(ref(db, `groupSettings/${newName}`), oldData);
+            await remove(ref(db, `groupSettings/${oldName}`));
+            alert(`✅ 已將群組「${oldName}」更名為「${newName}」`);
+        };
+
+        window.saveGroupPassword = async function(name) {
+            const pass = document.getElementById(`grpPass_${name}`).value;
+            await update(ref(db, `groupSettings/${name}`), { password: pass });
+            alert(`✅ 已更新群組「${name}」的密語`);
+        };
+
+        window.addMemberToGroup = async function(groupName) {
+            const input = document.getElementById(`newMember_${groupName}`);
+            const member = input.value.trim();
+            if (!member) return;
+            const g = groupSettingsData[groupName];
+            const members = Array.isArray(g.members) ? [...g.members] : [];
+            if (members.includes(member)) {
+                alert("此成員已存在於此群組");
+                return;
+            }
+            for (const [gName, gData] of Object.entries(groupSettingsData)) {
+                if (gName === groupName) continue;
+                if (Array.isArray(gData.members) && gData.members.includes(member)) {
+                    if (!confirm(`「${member}」目前屬於群組「${gName}」，確定要移動到此群組嗎？`)) return;
+                    const oldMembers = gData.members.filter(m => m !== member);
+                    await update(ref(db, `groupSettings/${gName}`), { members: oldMembers });
+                    break;
+                }
+            }
+            members.push(member);
+            await update(ref(db, `groupSettings/${groupName}`), { members });
+            input.value = "";
+        };
+
+        window.removeMemberFromGroup = async function(groupName, member) {
+            if (!confirm(`確定要將「${member}」從群組「${groupName}」移除嗎？`)) return;
+            const g = groupSettingsData[groupName];
+            const members = (Array.isArray(g.members) ? g.members : []).filter(m => m !== member);
+            await update(ref(db, `groupSettings/${groupName}`), { members });
+        };
+
+        window.seedDefaultGroups = async function() {
+            if (Object.keys(groupSettingsData).length > 0) {
+                if (!confirm("目前已有群組資料，匯入預設群組會「合併」到現有資料中（相同名稱的群組會被覆蓋）。確定要繼續嗎？")) return;
+            }
+            const defaults = {
+                "皮皮": { password: "皮皮888", members: ["貝果", "怡蒨", "７７", "安鴻", "當家", "立涵"] },
+                "GM": { password: "龜蜜888", members: ["皮夾", "睏寶", "伶", "昀", "瑜"] }
+            };
+            for (const [name, data] of Object.entries(defaults)) {
+                await set(ref(db, `groupSettings/${name}`), data);
+            }
+            alert("✅ 已匯入預設群組資料");
+        };
         
         // ---------- 3. 玩家次數與狀態 ----------
         function renderPlayerTable() {
-    const tbody = document.getElementById("playerTableBody");
-    if (!tbody) return;
-    const dynamicNames = getDynamicAllPlayerNames();
-    if (!dynamicNames.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-6">請先到「🏷️ 群組與名單管理」新增群組與成員</td></tr>';
-        return;
-    }
-    tbody.innerHTML = dynamicNames.map(name => {
-        const grp = Object.entries(groupSettingsData).find(([, g]) => Array.isArray(g.members) && g.members.includes(name))?.[0] || "-";
-        const drawn = Number(playedUsersData?.[name]?.drawCount) || 0;
-        const customLimit = drawLimitsData?.[name] !== undefined && drawLimitsData?.[name] !== null ? drawLimitsData[name] : "";
-        const bowlingCustomLimit = bowlingLimitsData?.[name] !== undefined && bowlingLimitsData?.[name] !== null ? bowlingLimitsData[name] : "";
-        const disabled = disabledPlayersData?.[name] === true;
-        return `<tr>
-            <td><span class="badge badge-purple">${grp}</span></td>
-            <td class="font-bold">${name}</td>
-            <td><span class="badge badge-blue">${drawn} 次</span></td>
-            <td class="space-y-1">
-                <input type="number" min="0" id="limitInp_${name}" value="${customLimit}" placeholder="抽獎上限" class="input-box w-full py-1 text-xs">
-                <input type="number" min="0" id="bowlLimitInp_${name}" value="${bowlingCustomLimit}" placeholder="保齡球上限" class="input-box w-full py-1 text-xs">
-            </td>
-            <td>${disabled ? '<span class="badge badge-red">已停用</span>' : '<span class="badge badge-green">正常</span>'}</td>
-            <td class="space-y-1 whitespace-nowrap">
-                <button onclick="savePlayerLimit('${name}')" class="btn btn-primary text-xs w-full block">存抽獎上限</button>
-                <button onclick="savePlayerBowlingLimit('${name}')" class="btn btn-info text-xs w-full block" style="background:#0ea5e9;">存保齡球上限</button>
-                <button onclick="resetPlayerDraws('${name}')" class="btn btn-warning text-xs w-full block">重設抽獎</button>
-                <button onclick="resetPlayerBowling('${name}')" class="btn btn-secondary text-xs w-full block">重設保齡球</button>
-                <button onclick="togglePlayerDisabled('${name}')" class="btn ${disabled ? 'btn-success' : 'btn-danger'} text-xs w-full block">${disabled ? '啟用' : '停用'}</button>
-            </td>
-        </tr>`;
-    }).join("");
-}
+            const tbody = document.getElementById("playerTableBody");
+            if (!tbody) return;
+            const dynamicNames = getDynamicAllPlayerNames();
+            if (!dynamicNames.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-6">請先到「🏷️ 群組與名單管理」新增群組與成員</td></tr>';
+                return;
+            }
+            tbody.innerHTML = dynamicNames.map(name => {
+                const safeName = escapeAttr(name);
+                const grp = Object.entries(groupSettingsData).find(([, g]) => Array.isArray(g.members) && g.members.includes(name))?.[0] || "-";
+                const drawn = Number(playedUsersData?.[name]?.drawCount) || 0;
+                const customLimit = drawLimitsData?.[name] !== undefined && drawLimitsData?.[name] !== null ? drawLimitsData[name] : "";
+                const bowlingCustomLimit = bowlingLimitsData?.[name] !== undefined && bowlingLimitsData?.[name] !== null ? bowlingLimitsData[name] : "";
+                const disabled = disabledPlayersData?.[name] === true;
+                return `<tr>
+                    <td><span class="badge badge-purple">${grp}</span></td>
+                    <td class="font-bold">${name}</td>
+                    <td><span class="badge badge-blue">${drawn} 次</span></td>
+                    <td class="space-y-1">
+                        <input type="number" min="0" id="limitInp_${name}" value="${customLimit}" placeholder="抽獎上限" class="input-box w-full py-1 text-xs">
+                        <input type="number" min="0" id="bowlLimitInp_${name}" value="${bowlingCustomLimit}" placeholder="保齡球上限" class="input-box w-full py-1 text-xs">
+                    </td>
+                    <td>${disabled ? '<span class="badge badge-red">已停用</span>' : '<span class="badge badge-green">正常</span>'}</td>
+                    <td class="space-y-1 whitespace-nowrap">
+                        <button onclick="savePlayerLimit('${safeName}')" class="btn btn-primary text-xs w-full block">存抽獎上限</button>
+                        <button onclick="savePlayerBowlingLimit('${safeName}')" class="btn btn-info text-xs w-full block">存保齡球上限</button>
+                        <button onclick="resetPlayerDraws('${safeName}')" class="btn btn-warning text-xs w-full block">重設抽獎</button>
+                        <button onclick="resetPlayerBowling('${safeName}')" class="btn btn-secondary text-xs w-full block">重設保齡球</button>
+                        <button onclick="togglePlayerDisabled('${safeName}')" class="btn ${disabled ? 'btn-success' : 'btn-danger'} text-xs w-full block">${disabled ? '啟用' : '停用'}</button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
 
         window.savePlayerLimit = async function(name) {
             const raw = document.getElementById(`limitInp_${name}`).value.trim();
@@ -1366,20 +1375,20 @@ window.seedDefaultGroups = async function() {
         };
 
         window.savePlayerBowlingLimit = async function(name) {
-    const raw = document.getElementById(`bowlLimitInp_${name}`).value.trim();
-    if (raw === "") {
-        await remove(ref(db, `bowlingLimits/${name}`));
-    } else {
-        await set(ref(db, `bowlingLimits/${name}`), Math.max(0, Number(raw) || 0));
-    }
-    alert(`✅ 已更新 ${name} 的保齡球遊玩上限`);
-};
+            const raw = document.getElementById(`bowlLimitInp_${name}`).value.trim();
+            if (raw === "") {
+                await remove(ref(db, `bowlingLimits/${name}`));
+            } else {
+                await set(ref(db, `bowlingLimits/${name}`), Math.max(0, Number(raw) || 0));
+            }
+            alert(`✅ 已更新 ${name} 的保齡球遊玩上限`);
+        };
         
         window.resetPlayerBowling = async function(name) {
-    if (!confirm(`確定要將 ${name} 的保齡球遊玩次數重設為 0 嗎？`)) return;
-    await set(ref(db, `playedUsers/${name}/bowlingCount`), 0);
-    alert(`✅ 已重設 ${name} 的保齡球次數`);
-};
+            if (!confirm(`確定要將 ${name} 的保齡球遊玩次數重設為 0 嗎？`)) return;
+            await set(ref(db, `playedUsers/${name}/bowlingCount`), 0);
+            alert(`✅ 已重設 ${name} 的保齡球次數`);
+        };
 
         window.togglePlayerDisabled = async function(name) {
             const next = !(disabledPlayersData?.[name] === true);
@@ -1390,22 +1399,26 @@ window.seedDefaultGroups = async function() {
         function refreshPrizeDropdowns() {
             const prizeKeys = Object.keys(prizesData || {});
             const optsHtml = '<option value="">-- 不綁定 / 使用符號 Key --</option>' +
-                prizeKeys.map(k => `<option value="${k}">${prizesData[k].name || k} (${k})</option>`).join("");
+                prizeKeys.map(k => `<option value="${escapeAttr(k)}">${prizesData[k].name || k} (${k})</option>`).join("");
             const sSel = document.getElementById("slotSymPrizeSelect");
-            if (sSel) sSel.innerHTML = optsHtml;
+            if (sSel) {
+                const curS = sSel.value;
+                sSel.innerHTML = optsHtml;
+                if (curS) sSel.value = curS;
+            }
             const hSel = document.getElementById("pachinkoHamsterPrizeSelect");
             if (hSel) {
                 const cur = hSel.value;
                 hSel.innerHTML = '<option value="">-- 無倉鼠彩蛋 --</option>' +
-                    prizeKeys.map(k => `<option value="${k}">${prizesData[k].name || k} (${k})</option>`).join("");
-                hSel.value = cur;
+                    prizeKeys.map(k => `<option value="${escapeAttr(k)}">${prizesData[k].name || k} (${k})</option>`).join("");
+                if (cur) hSel.value = cur;
             }
             const tySel = document.getElementById("tyPrizeSelect");
             if (tySel) {
                 const curTy = tySel.value;
                 tySel.innerHTML = '<option value="">-- 銘謝惠顧（無獎品） --</option>' +
-                    prizeKeys.map(k => `<option value="${k}">${prizesData[k].name || k} (${k})</option>`).join("");
-                tySel.value = curTy;
+                    prizeKeys.map(k => `<option value="${escapeAttr(k)}">${prizesData[k].name || k} (${k})</option>`).join("");
+                if (curTy) tySel.value = curTy;
             }
             renderPachinkoBinsEditor();
         }
@@ -1449,7 +1462,7 @@ window.seedDefaultGroups = async function() {
                     <td>${disp}</td>
                     <td>${s.weight ?? 0}</td>
                     <td>${pName}</td>
-                    <td><button onclick="deleteSlotSymbol('${key}')" class="btn btn-danger text-xs">刪除</button></td>
+                    <td><button onclick="deleteSlotSymbol('${escapeAttr(key)}')" class="btn btn-danger text-xs">刪除</button></td>
                 </tr>`;
             }).join("");
         }
@@ -1461,11 +1474,11 @@ window.seedDefaultGroups = async function() {
             const prizeKeys = Object.keys(prizesData || {});
             container.innerHTML = pachinkoBinsDraft.map((b, idx) => {
                 const options = '<option value="">-- 選擇獎品 --</option>' +
-                    prizeKeys.map(k => `<option value="${k}" ${b.prizeId === k ? 'selected' : ''}>${prizesData[k].name || k}</option>`).join("");
+                    prizeKeys.map(k => `<option value="${escapeAttr(k)}" ${b.prizeId === k ? 'selected' : ''}>${prizesData[k].name || k}</option>`).join("");
                 return `<div class="pachinko-bin-card">
                     <div class="text-xs font-black text-slate-700 mb-1.5">獎槽 #${idx + 1}</div>
                     <select onchange="updatePachinkoBin(${idx}, 'prizeId', this.value)" class="input-box text-xs mb-2">${options}</select>
-                    <input type="text" value="${b.label || ""}" oninput="updatePachinkoBin(${idx}, 'label', this.value)" placeholder="自訂短標籤（選填）" class="input-box text-xs">
+                    <input type="text" value="${escapeAttr(b.label || "")}" oninput="updatePachinkoBin(${idx}, 'label', this.value)" placeholder="自訂短標籤（選填）" class="input-box text-xs">
                 </div>`;
             }).join("");
         }
@@ -1539,63 +1552,62 @@ window.seedDefaultGroups = async function() {
         };
 
         window.saveBowlingSettings = async function() {
-    // 【核心修正】儲存前強制從 DOM 讀取最新數值，避免 onchange 未觸發導致資料未更新
-    const mouseCards = document.querySelectorAll("#bowlingMiceEditor .mouse-row-card");
-    mouseCards.forEach((card, idx) => {
-        if (bowlingMiceDraft[idx]) {
-            const inputs = card.querySelectorAll("input, select");
-            if (inputs[0]) bowlingMiceDraft[idx].y = Number(inputs[0].value) || 0.55;
-            if (inputs[1]) bowlingMiceDraft[idx].speed = Number(inputs[1].value) || 1.0;
-            if (inputs[2]) bowlingMiceDraft[idx].direction = Number(inputs[2].value) || 1;
-        }
-    });
+            const mouseCards = document.querySelectorAll("#bowlingMiceEditor .mouse-row-card");
+            mouseCards.forEach((card, idx) => {
+                if (bowlingMiceDraft[idx]) {
+                    const inputs = card.querySelectorAll("input, select");
+                    if (inputs[0]) bowlingMiceDraft[idx].y = Number(inputs[0].value) || 0.55;
+                    if (inputs[1]) bowlingMiceDraft[idx].speed = Number(inputs[1].value) || 1.0;
+                    if (inputs[2]) bowlingMiceDraft[idx].direction = Number(inputs[2].value) || 1;
+                }
+            });
 
-    const maxFrames = Math.max(1, Math.min(10, Number(document.getElementById("bowlingMaxFramesInput").value) || 4));
-    const pinCount = Math.max(1, Math.min(100, Number(document.getElementById("bowlingPinCountInput").value) || 10));
-    const targetScore = Math.max(1, Number(document.getElementById("bowlingTargetScoreInput").value) || 50);
-    
-    await update(ref(db, "settings/bowling"), {
-        title: document.getElementById("bowlingTitleInput").value.trim() || "🎳 呆呆保齡球",
-        maxFrames,
-        ballsPerFrame: 1,
-        pinCount,
-        targetScore,
-        ballImageUrl: document.getElementById("bowlingBallImageInput").value.trim(),
-        pinImageUrl: document.getElementById("bowlingPinImageInput").value.trim(),
-        mouseImageUrl: document.getElementById("bowlingMouseImageInput").value.trim(),
-        mice: bowlingMiceDraft
-    });
-    alert("✅ 保齡球設定已儲存");
-};
+            const maxFrames = Math.max(1, Math.min(10, Number(document.getElementById("bowlingMaxFramesInput").value) || 4));
+            const pinCount = Math.max(1, Math.min(100, Number(document.getElementById("bowlingPinCountInput").value) || 10));
+            const targetScore = Math.max(1, Number(document.getElementById("bowlingTargetScoreInput").value) || 50);
+            
+            await update(ref(db, "settings/bowling"), {
+                title: document.getElementById("bowlingTitleInput").value.trim() || "🎳 呆呆保齡球",
+                maxFrames,
+                ballsPerFrame: 1,
+                pinCount,
+                targetScore,
+                ballImageUrl: document.getElementById("bowlingBallImageInput").value.trim(),
+                pinImageUrl: document.getElementById("bowlingPinImageInput").value.trim(),
+                mouseImageUrl: document.getElementById("bowlingMouseImageInput").value.trim(),
+                mice: bowlingMiceDraft
+            });
+            alert("✅ 保齡球設定已儲存");
+        };
 
         function renderBowlingScoresTable() {
-    const tbody = document.getElementById("bowlingScoresTableBody");
-    if (!tbody) return;
-    const rows = Object.entries(bowlingScoresData || {})
-        .map(([id, s]) => ({ id, ...s }))
-        .filter(s => s && s.playerName)
-        .sort((a, b) => (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0) || ((b.timestamp || 0) - (a.timestamp || 0)));
-    if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-gray-400 py-5">尚無保齡球總分紀錄</td></tr>';
-        return;
-    }
-    tbody.innerHTML = rows.map((r, i) => {
-        const tStr = r.timestamp ? new Date(r.timestamp).toLocaleString("zh-TW") : "-";
-        const stBadge = r.partialExit ? '<span class="badge badge-amber">中途結算</span>' : '<span class="badge badge-green">完賽</span>';
-        return `<tr>
-            <td class="font-black">#${i + 1}</td>
-            <td class="font-bold">${r.playerName}</td>
-            <td>${r.group || "-"}</td>
-            <td class="font-black text-amber-600">${Number(r.totalScore) || 0} 分</td>
-            <td>${r.framesPlayed || 0} / ${r.maxFrames || "-"}</td>
-            <td>${stBadge}</td>
-            <td class="text-xs text-gray-500">${tStr}</td>
-            <td>
-                <button onclick="deleteSingleBowlingScore('${r.id}')" class="btn btn-danger text-xs py-1 px-2">刪除</button>
-            </td>
-        </tr>`;
-    }).join("");
-}
+            const tbody = document.getElementById("bowlingScoresTableBody");
+            if (!tbody) return;
+            const rows = Object.entries(bowlingScoresData || {})
+                .map(([id, s]) => ({ id, ...s }))
+                .filter(s => s && s.playerName)
+                .sort((a, b) => (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0) || ((b.timestamp || 0) - (a.timestamp || 0)));
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-gray-400 py-5">尚無保齡球總分紀錄</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map((r, i) => {
+                const tStr = r.timestamp ? new Date(r.timestamp).toLocaleString("zh-TW") : "-";
+                const stBadge = r.partialExit ? '<span class="badge badge-amber">中途結算</span>' : '<span class="badge badge-green">完賽</span>';
+                return `<tr>
+                    <td class="font-black">#${i + 1}</td>
+                    <td class="font-bold">${r.playerName}</td>
+                    <td>${r.group || "-"}</td>
+                    <td class="font-black text-amber-600">${Number(r.totalScore) || 0} 分</td>
+                    <td>${r.framesPlayed || 0} / ${r.maxFrames || "-"}</td>
+                    <td>${stBadge}</td>
+                    <td class="text-xs text-gray-500">${tStr}</td>
+                    <td>
+                        <button onclick="deleteSingleBowlingScore('${escapeAttr(r.id)}')" class="btn btn-danger text-xs py-1 px-2">刪除</button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
 
         window.clearBowlingScores = async function() {
             if (!confirm("確定要清空所有保齡球總分排行榜嗎？")) return;
@@ -1603,15 +1615,15 @@ window.seedDefaultGroups = async function() {
         };
 
         window.deleteSingleBowlingScore = async function(recordId) {
-    if (!confirm(`確定要刪除這筆保齡球紀錄嗎？\n(ID: ${recordId})`)) return;
-    try {
-        await remove(ref(db, `bowlingScores/${recordId}`));
-        alert("✅ 已成功刪除該筆紀錄");
-    } catch (error) {
-        console.error(error);
-        alert("❌ 刪除失敗：" + error.message);
-    }
-};
+            if (!confirm(`確定要刪除這筆保齡球紀錄嗎？\n(ID: ${recordId})`)) return;
+            try {
+                await remove(ref(db, `bowlingScores/${recordId}`));
+                alert("✅ 已成功刪除該筆紀錄");
+            } catch (error) {
+                console.error(error);
+                alert("❌ 刪除失敗：" + error.message);
+            }
+        };
 
         // ---------- 6.5 冬至撈湯圓設定 ----------
         window.saveTangyuanSettings = async function() {
@@ -1662,6 +1674,7 @@ window.seedDefaultGroups = async function() {
                 isDefaultConsolation
             });
             alert(`✅ 湯圓「${name}」已儲存`);
+            clearTangyuanTypeForm();
         };
 
         window.deleteTangyuanType = async function(id) {
@@ -1694,6 +1707,7 @@ window.seedDefaultGroups = async function() {
                 return;
             }
             tbody.innerHTML = entries.map(([id, t]) => {
+                const safeId = escapeAttr(id);
                 const disp = t.image ? `<img src="${t.image}" class="thumb inline-block" alt="">` : `<div class="thumb bg-amber-50 inline-flex items-center justify-center text-xl">🍡</div>`;
                 const pName = t.prizeId && prizesData?.[t.prizeId]?.name ? prizesData[t.prizeId].name : (t.isDefaultConsolation ? "銘謝惠顧" : "銘謝惠顧（未綁定獎品）");
                 const badge = t.isDefaultConsolation ? '<span class="badge badge-amber">普通湯圓</span>' : '<span class="badge badge-purple">特色湯圓</span>';
@@ -1704,8 +1718,8 @@ window.seedDefaultGroups = async function() {
                     <td class="font-bold text-rose-600">${pName}</td>
                     <td>${badge}</td>
                     <td class="space-x-1 whitespace-nowrap">
-                        <button onclick="editTangyuanType('${id}')" class="btn btn-secondary text-xs">編輯</button>
-                        <button onclick="deleteTangyuanType('${id}')" class="btn btn-danger text-xs">刪除</button>
+                        <button onclick="editTangyuanType('${safeId}')" class="btn btn-secondary text-xs">編輯</button>
+                        <button onclick="deleteTangyuanType('${safeId}')" class="btn btn-danger text-xs">刪除</button>
                     </td>
                 </tr>`;
             }).join("");
@@ -1713,33 +1727,34 @@ window.seedDefaultGroups = async function() {
 
         // ---------- 7. 點數錢包與兌換商店 ----------
         function renderWalletTable() {
-    const tbody = document.getElementById("walletTableBody");
-    if (!tbody) return;
-    const dynamicNames = getDynamicAllPlayerNames();
-    if (!dynamicNames.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-400 py-6">請先到「🏷️ 群組與名單管理」新增群組與成員</td></tr>';
-        return;
-    }
-    tbody.innerHTML = dynamicNames.map(name => {
-        const w = pointUsersData?.[name] || { points: 0 };
-        const pts = Number(w.points) || 0;
-        const expDate = w.expiry ? new Date(w.expiry).toISOString().slice(0, 10) : "";
-        return `<tr>
-            <td class="font-bold">${name}</td>
-            <td><span class="badge badge-amber">${pts} 點</span></td>
-            <td><input type="number" id="ptsDelta_${name}" value="10" class="input-box w-20 py-1 text-xs"></td>
-            <td class="space-y-1">
-                <input type="date" id="ptsExp_${name}" value="${expDate}" class="input-box py-1 text-xs">
-                <input type="password" id="ptsPass_${name}" placeholder="設定新個人密語" class="input-box py-1 text-xs">
-            </td>
-            <td class="space-y-1">
-                <button onclick="adjustPlayerPoints('${name}', 1)" class="btn btn-success text-xs py-1 px-2">+加點</button>
-                <button onclick="adjustPlayerPoints('${name}', -1)" class="btn btn-danger text-xs py-1 px-2">-扣點</button>
-                <button onclick="saveWalletMeta('${name}')" class="btn btn-secondary text-xs py-1 px-2 block">存效期/密語</button>
-            </td>
-        </tr>`;
-    }).join("");
-}
+            const tbody = document.getElementById("walletTableBody");
+            if (!tbody) return;
+            const dynamicNames = getDynamicAllPlayerNames();
+            if (!dynamicNames.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-400 py-6">請先到「🏷️ 群組與名單管理」新增群組與成員</td></tr>';
+                return;
+            }
+            tbody.innerHTML = dynamicNames.map(name => {
+                const safeName = escapeAttr(name);
+                const w = pointUsersData?.[name] || { points: 0 };
+                const pts = Number(w.points) || 0;
+                const expDate = w.expiry ? new Date(w.expiry).toISOString().slice(0, 10) : "";
+                return `<tr>
+                    <td class="font-bold">${name}</td>
+                    <td><span class="badge badge-amber">${pts} 點</span></td>
+                    <td><input type="number" id="ptsDelta_${name}" value="10" class="input-box w-20 py-1 text-xs"></td>
+                    <td class="space-y-1">
+                        <input type="date" id="ptsExp_${name}" value="${expDate}" class="input-box py-1 text-xs">
+                        <input type="password" id="ptsPass_${name}" placeholder="設定新個人密語" class="input-box py-1 text-xs">
+                    </td>
+                    <td class="space-y-1">
+                        <button onclick="adjustPlayerPoints('${safeName}', 1)" class="btn btn-success text-xs py-1 px-2">+加點</button>
+                        <button onclick="adjustPlayerPoints('${safeName}', -1)" class="btn btn-danger text-xs py-1 px-2">-扣點</button>
+                        <button onclick="saveWalletMeta('${safeName}')" class="btn btn-secondary text-xs py-1 px-2 block">存效期/密語</button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
 
         window.adjustPlayerPoints = async function(name, sign) {
             const deltaRaw = Math.abs(Number(document.getElementById(`ptsDelta_${name}`).value) || 0);
@@ -1797,7 +1812,7 @@ window.seedDefaultGroups = async function() {
                 <td><div class="font-bold">${item.name}</div><div class="text-xs text-gray-400">${id}</div></td>
                 <td>${item.cost} 點</td>
                 <td>${item.stock}</td>
-                <td><button onclick="deleteShopItem('${id}')" class="btn btn-danger text-xs">刪除</button></td>
+                <td><button onclick="deleteShopItem('${escapeAttr(id)}')" class="btn btn-danger text-xs">刪除</button></td>
             </tr>`).join("");
         }
 
@@ -1821,8 +1836,8 @@ window.seedDefaultGroups = async function() {
                               r.status === "rejected" ? '<span class="badge badge-red">已拒絕</span>' :
                               '<span class="badge badge-amber">待審核</span>';
                 const actions = r.status === "pending"
-                    ? `<button onclick="approveRedeem('${r.id}')" class="btn btn-success text-xs">核准並扣點</button>
-                       <button onclick="rejectRedeem('${r.id}')" class="btn btn-danger text-xs">拒絕</button>`
+                    ? `<button onclick="approveRedeem('${escapeAttr(r.id)}')" class="btn btn-success text-xs">核准並扣點</button>
+                       <button onclick="rejectRedeem('${escapeAttr(r.id)}')" class="btn btn-danger text-xs">拒絕</button>`
                     : '<span class="text-xs text-gray-400">已處理</span>';
                 return `<tr>
                     <td class="text-xs text-gray-500">${tStr}</td>
@@ -1891,7 +1906,7 @@ window.seedDefaultGroups = async function() {
                     <td><span class="badge badge-purple">${r.type || "gacha"}</span></td>
                     <td class="font-bold text-rose-600">${r.won || "-"}</td>
                     <td class="text-xs">${r.code || "-"}</td>
-                    <td><button onclick="toggleRecordBoard('${r.playerName}', '${r.recId}', ${!showBoard})" class="btn ${showBoard ? 'btn-success' : 'btn-secondary'} text-xs">${showBoard ? '顯示中' : '已隱藏'}</button></td>
+                    <td><button onclick="toggleRecordBoard('${escapeAttr(r.playerName)}', '${escapeAttr(r.recId)}', ${!showBoard})" class="btn ${showBoard ? 'btn-success' : 'btn-secondary'} text-xs">${showBoard ? '顯示中' : '已隱藏'}</button></td>
                 </tr>`;
             }).join("");
         }
