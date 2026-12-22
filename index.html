@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>呆呆幸運抽獎 - 管理後台（含拉霸機/彈珠台/保齡球與點數兌換）</title>
+    <title>呆呆幸運抽獎 - 管理後台（含拉霸機/彈珠台/保齡球/撈湯圓與點數兌換）</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
@@ -126,7 +126,7 @@
         <div class="card flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-black">🎛️ 呆呆坤寶 管理後台</h1>
-                <p class="text-xs text-gray-500">即時同步 Firebase Realtime Database（支援扭蛋機、拉霸機、彈珠台、保齡球、玩家次數與點數兌換）</p>
+                <p class="text-xs text-gray-500">即時同步 Firebase Realtime Database（支援扭蛋機、拉霸機、彈珠台、保齡球、冬至撈湯圓、玩家次數與點數兌換）</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button onclick="logoutAdmin()" class="btn btn-secondary">登出</button>
@@ -142,6 +142,7 @@
             <button class="tab-btn" id="tabBtnSlot" onclick="switchTab('slot')">🎰 拉霸機設定</button>
             <button class="tab-btn" id="tabBtnPachinko" onclick="switchTab('pachinko')">🎱 彈珠台設定</button>
             <button class="tab-btn" id="tabBtnBowling" onclick="switchTab('bowling')">🎳 保齡球設定與排行</button>
+            <button class="tab-btn" id="tabBtnTangyuan" onclick="switchTab('tangyuan')">🥣 冬至撈湯圓設定</button>
             <button class="tab-btn" id="tabBtnPoints" onclick="switchTab('points')">🪙 點數與兌換商店</button>
             <button class="tab-btn" id="tabBtnRecords" onclick="switchTab('records')">📜 抽獎與兌換紀錄</button>
         </div>
@@ -163,15 +164,17 @@
                         <div>
                             <label class="block text-xs font-bold text-gray-600 mb-1">開放遊戲模式（前台可選遊戲組合）</label>
                             <select id="gameModeSelect" class="input-box">
-                                <option value="both">全部開放（扭蛋機 + 拉霸機 + 彈珠台 + 保齡球）</option>
+                                <option value="both">全部開放（扭蛋機 + 拉霸機 + 彈珠台 + 保齡球 + 撈湯圓）</option>
                                 <option value="gacha">僅扭蛋機</option>
                                 <option value="slot">僅拉霸機</option>
                                 <option value="pachinko">僅彈珠台</option>
                                 <option value="bowling">僅保齡球</option>
+                                <option value="tangyuan">僅冬至撈湯圓</option>
                                 <option value="gacha_slot">扭蛋機 + 拉霸機</option>
                                 <option value="gacha_pachinko">扭蛋機 + 彈珠台</option>
                                 <option value="slot_pachinko">拉霸機 + 彈珠台</option>
                                 <option value="gacha_bowling">扭蛋機 + 保齡球</option>
+                                <option value="gacha_tangyuan">扭蛋機 + 冬至撈湯圓</option>
                                 <option value="gacha_slot_bowling">扭蛋機 + 拉霸機 + 保齡球</option>
                                 <option value="gacha_pachinko_bowling">扭蛋機 + 彈珠台 + 保齡球</option>
                                 <option value="slot_pachinko_bowling">拉霸機 + 彈珠台 + 保齡球</option>
@@ -251,6 +254,13 @@
         <button onclick="openCloudinaryUpload('soundBowlingPinHitInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
     </div>
 </div>
+    <div>
+        <label class="block font-bold text-gray-600 mb-1">🥣 撈湯圓音效 URL</label>
+        <div class="flex gap-2">
+            <input type="text" id="soundTangyuanScoopInput" class="input-box flex-1" placeholder="https://.../scoop.mp3">
+            <button onclick="openCloudinaryUpload('soundTangyuanScoopInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+        </div>
+    </div>
     <button onclick="saveSoundSettings()" class="btn btn-success w-full mt-2">💾 儲存音效設定</button>
 </div>
                 </div>
@@ -545,6 +555,103 @@
             </div>
         </div>
 
+        <!-- 6.5 冬至撈湯圓設定 -->
+        <div id="tabTangyuan" class="hidden">
+            <div class="card">
+                <div class="section-title">🥣 冬至撈湯圓碗面與湯匙設定</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">遊戲標題</label>
+                        <input type="text" id="tangyuanTitleInput" class="input-box" placeholder="🥣 冬至撈湯圓">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">碗內漂浮湯圓總數（視覺顆數 6 ~ 24）</label>
+                        <input type="number" id="tangyuanCountInput" class="input-box" min="6" max="24" value="14">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">預設普通湯圓獎品名稱</label>
+                        <input type="text" id="tangyuanDefaultConsolationInput" class="input-box" placeholder="銘謝惠顧">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">自訂碗圖片 URL（選填）</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="tangyuanBowlImageInput" class="input-box flex-1" placeholder="https://...">
+                            <button onclick="openCloudinaryUpload('tangyuanBowlImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">自訂湯匙圖片 URL（選填）</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="tangyuanSpoonImageInput" class="input-box flex-1" placeholder="https://...">
+                            <button onclick="openCloudinaryUpload('tangyuanSpoonImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">紅豆湯底色（Hex）</label>
+                        <input type="text" id="tangyuanSoupColorInput" class="input-box" placeholder="#5c1a1b">
+                    </div>
+                </div>
+                <button onclick="saveTangyuanSettings()" class="btn btn-primary w-full">💾 儲存撈湯圓碗面設定</button>
+            </div>
+
+            <div class="card">
+                <div class="section-title">
+                    <span>🍡 新增 / 編輯湯圓種類與對應獎品</span>
+                    <button onclick="seedDefaultTangyuanTypes()" class="btn btn-warning text-xs">🌱 匯入預設湯圓組（含普通湯圓=銘謝惠顧）</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">湯圓 ID（留空自動產生）</label>
+                        <input type="text" id="tyIdInput" class="input-box" placeholder="例如：ty_normal">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">湯圓名稱 *</label>
+                        <input type="text" id="tyNameInput" class="input-box" placeholder="例如：普通白湯圓">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">湯圓圖片 URL（可自行上傳）</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="tyImageInput" class="input-box flex-1" placeholder="https://...">
+                            <button onclick="openCloudinaryUpload('tyImageInput')" class="btn btn-secondary text-xs whitespace-nowrap">📤 上傳</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">撈中權重 *</label>
+                        <input type="number" id="tyWeightInput" class="input-box" min="0" step="0.1" value="50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">對應獎品（留空=銘謝惠顧）</label>
+                        <select id="tyPrizeSelect" class="input-box"></select>
+                    </div>
+                    <div class="flex items-end">
+                        <label class="inline-flex items-center gap-2 text-sm font-bold pb-2">
+                            <input type="checkbox" id="tyIsDefaultConsolation"> 設為普通湯圓（銘謝惠顧）
+                        </label>
+                    </div>
+                    <div class="md:col-span-2 flex items-end gap-2">
+                        <button onclick="saveTangyuanType()" class="btn btn-success flex-1">💾 儲存湯圓種類</button>
+                        <button onclick="clearTangyuanTypeForm()" class="btn btn-secondary">清空</button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>圖片</th>
+                                <th>ID / 名稱</th>
+                                <th>權重</th>
+                                <th>對應獎品</th>
+                                <th>類型</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tangyuanTypesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- 7. 點數與兌換商店 -->
         <div id="tabPoints" class="hidden">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -620,7 +727,7 @@
         <div id="tabRecords" class="hidden">
             <div class="card">
                 <div class="section-title">
-                    <span>📜 扭蛋 / 拉霸 / 彈珠 中獎紀錄</span>
+                    <span>📜 扭蛋 / 拉霸 / 彈珠 / 撈湯圓 中獎紀錄</span>
                     <button onclick="clearDrawRecords()" class="btn btn-danger text-xs">🗑️ 清空抽獎紀錄</button>
                 </div>
                 <div class="table-wrap">
@@ -659,7 +766,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
         import { getDatabase, ref, onValue, set, update, remove, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
-        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDMG8bM8VO_al-k40JxfRu4bgph78e2PDs",
@@ -678,7 +785,7 @@ window.openCloudinaryUpload = function(targetInputId) {
         sources: ['local', 'url', 'camera'],
         multiple: false,
         maxFileSize: 5000000,
-        clientAllowedFormats: ['jpg', 'jpeg', 'png', 'gif', 'mp4', 'webm', 'mp3', 'wav', 'ogg', 'aac'],
+        clientAllowedFormats: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'webm', 'mp3', 'wav', 'ogg', 'aac'],
         theme: 'purple'
     }, (error, result) => {
         if (!error && result && result.event === "success") {
@@ -705,6 +812,7 @@ window.openCloudinaryUpload = function(targetInputId) {
         let slotSymbolsData = {};
         let pachinkoBinsDraft = [];
         let bowlingMiceDraft = [];
+        let tangyuanTypesData = {};
         let pointUsersData = {};
         let shopItemsData = {};
         let redeemRequestsData = {};
@@ -755,7 +863,7 @@ window.openCloudinaryUpload = function(targetInputId) {
         };
 
         window.switchTab = function(tabName) {
-            const tabs = ["overview", "prizes", "groups", "players", "slot", "pachinko", "bowling", "points", "records"];
+            const tabs = ["overview", "prizes", "groups", "players", "slot", "pachinko", "bowling", "tangyuan", "points", "records"];
             tabs.forEach(t => {
                 const el = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
                 const btn = document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
@@ -798,6 +906,7 @@ window.openCloudinaryUpload = function(targetInputId) {
     setVal("soundBowlingLaunchInput", s.bowlingLaunch);
     setVal("soundBowlingHitInput", s.bowlingHit);
     setVal("soundBowlingPinHitInput", s.bowlingPinHit);
+    setVal("soundTangyuanScoopInput", s.tangyuanScoop);
 });
 
 onValue(ref(db, "groupSettings"), (snap) => {
@@ -876,6 +985,22 @@ onValue(ref(db, "groupSettings"), (snap) => {
                 renderBowlingMiceEditor();
             });
 
+            onValue(ref(db, "settings/tangyuan"), (snap) => {
+                const t = snap.val() || {};
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v ?? ""; };
+                setVal("tangyuanTitleInput", t.title || "🥣 冬至撈湯圓");
+                setVal("tangyuanCountInput", t.count || 14);
+                setVal("tangyuanDefaultConsolationInput", t.defaultConsolationText || "銘謝惠顧");
+                setVal("tangyuanBowlImageInput", t.bowlImageUrl || "");
+                setVal("tangyuanSpoonImageInput", t.spoonImageUrl || "");
+                setVal("tangyuanSoupColorInput", t.soupColor || "#5c1a1b");
+            });
+
+            onValue(ref(db, "tangyuanTypes"), (snap) => {
+                tangyuanTypesData = snap.val() || {};
+                renderTangyuanTypesTable();
+            });
+
             onValue(ref(db, "bowlingScores"), (snap) => {
                 bowlingScoresData = snap.val() || {};
                 renderBowlingScoresTable();
@@ -935,7 +1060,8 @@ onValue(ref(db, "groupSettings"), (snap) => {
         peg: document.getElementById("soundPegInput").value.trim(),
         bowlingLaunch: document.getElementById("soundBowlingLaunchInput").value.trim(),
         bowlingHit: document.getElementById("soundBowlingHitInput").value.trim(),
-        bowlingPinHit: document.getElementById("soundBowlingPinHitInput").value.trim()
+        bowlingPinHit: document.getElementById("soundBowlingPinHitInput").value.trim(),
+        tangyuanScoop: document.getElementById("soundTangyuanScoopInput").value.trim()
     });
     alert("✅ 音效設定已儲存");
 };
@@ -1250,9 +1376,9 @@ window.seedDefaultGroups = async function() {
 };
         
         window.resetPlayerBowling = async function(name) {
-    if (!confirm(`确定要将 ${name} 的保龄球游玩次数重设为 0 吗？`)) return;
+    if (!confirm(`確定要將 ${name} 的保齡球遊玩次數重設為 0 嗎？`)) return;
     await set(ref(db, `playedUsers/${name}/bowlingCount`), 0);
-    alert(`✅ 已重设 ${name} 的保龄球次数`);
+    alert(`✅ 已重設 ${name} 的保齡球次數`);
 };
 
         window.togglePlayerDisabled = async function(name) {
@@ -1273,6 +1399,13 @@ window.seedDefaultGroups = async function() {
                 hSel.innerHTML = '<option value="">-- 無倉鼠彩蛋 --</option>' +
                     prizeKeys.map(k => `<option value="${k}">${prizesData[k].name || k} (${k})</option>`).join("");
                 hSel.value = cur;
+            }
+            const tySel = document.getElementById("tyPrizeSelect");
+            if (tySel) {
+                const curTy = tySel.value;
+                tySel.innerHTML = '<option value="">-- 銘謝惠顧（無獎品） --</option>' +
+                    prizeKeys.map(k => `<option value="${k}">${prizesData[k].name || k} (${k})</option>`).join("");
+                tySel.value = curTy;
             }
             renderPachinkoBinsEditor();
         }
@@ -1479,6 +1612,104 @@ window.seedDefaultGroups = async function() {
         alert("❌ 刪除失敗：" + error.message);
     }
 };
+
+        // ---------- 6.5 冬至撈湯圓設定 ----------
+        window.saveTangyuanSettings = async function() {
+            const count = Math.max(6, Math.min(24, Number(document.getElementById("tangyuanCountInput").value) || 14));
+            await update(ref(db, "settings/tangyuan"), {
+                title: document.getElementById("tangyuanTitleInput").value.trim() || "🥣 冬至撈湯圓",
+                count,
+                defaultConsolationText: document.getElementById("tangyuanDefaultConsolationInput").value.trim() || "銘謝惠顧",
+                bowlImageUrl: document.getElementById("tangyuanBowlImageInput").value.trim(),
+                spoonImageUrl: document.getElementById("tangyuanSpoonImageInput").value.trim(),
+                soupColor: document.getElementById("tangyuanSoupColorInput").value.trim() || "#5c1a1b"
+            });
+            alert("✅ 撈湯圓碗面設定已儲存");
+        };
+
+        window.clearTangyuanTypeForm = function() {
+            document.getElementById("tyIdInput").value = "";
+            document.getElementById("tyNameInput").value = "";
+            document.getElementById("tyImageInput").value = "";
+            document.getElementById("tyWeightInput").value = "50";
+            document.getElementById("tyPrizeSelect").value = "";
+            document.getElementById("tyIsDefaultConsolation").checked = false;
+        };
+
+        window.editTangyuanType = function(id) {
+            const t = tangyuanTypesData[id];
+            if (!t) return;
+            document.getElementById("tyIdInput").value = id;
+            document.getElementById("tyNameInput").value = t.name || "";
+            document.getElementById("tyImageInput").value = t.image || "";
+            document.getElementById("tyWeightInput").value = t.weight ?? 10;
+            document.getElementById("tyPrizeSelect").value = t.prizeId || "";
+            document.getElementById("tyIsDefaultConsolation").checked = t.isDefaultConsolation === true;
+        };
+
+        window.saveTangyuanType = async function() {
+            let id = document.getElementById("tyIdInput").value.trim();
+            const name = document.getElementById("tyNameInput").value.trim();
+            if (!name) { alert("請輸入湯圓名稱"); return; }
+            if (!id) id = "ty_" + Date.now();
+            const isDefaultConsolation = document.getElementById("tyIsDefaultConsolation").checked;
+            const prizeId = document.getElementById("tyPrizeSelect").value || "";
+            await set(ref(db, `tangyuanTypes/${id}`), {
+                name,
+                image: document.getElementById("tyImageInput").value.trim(),
+                weight: Math.max(0, Number(document.getElementById("tyWeightInput").value) || 0),
+                prizeId,
+                isDefaultConsolation
+            });
+            alert(`✅ 湯圓「${name}」已儲存`);
+        };
+
+        window.deleteTangyuanType = async function(id) {
+            if (!confirm(`確定要刪除湯圓種類 ${id} 嗎？`)) return;
+            await remove(ref(db, `tangyuanTypes/${id}`));
+        };
+
+        window.seedDefaultTangyuanTypes = async function() {
+            if (Object.keys(tangyuanTypesData).length > 0) {
+                if (!confirm("目前已有湯圓種類，匯入預設組會合併/覆蓋同名項目，確定繼續？")) return;
+            }
+            const defaults = {
+                ty_normal: { name: "普通白湯圓", image: "", weight: 60, prizeId: "", isDefaultConsolation: true },
+                ty_sesame: { name: "芝麻黃金湯圓", image: "", weight: 25, prizeId: "", isDefaultConsolation: false },
+                ty_matcha: { name: "抹茶招財湯圓", image: "", weight: 10, prizeId: "", isDefaultConsolation: false },
+                ty_taro: { name: "芋泥大獎湯圓", image: "", weight: 5, prizeId: "", isDefaultConsolation: false }
+            };
+            for (const [id, data] of Object.entries(defaults)) {
+                await set(ref(db, `tangyuanTypes/${id}`), data);
+            }
+            alert("✅ 已匯入預設湯圓組（普通白湯圓預設為銘謝惠顧）");
+        };
+
+        function renderTangyuanTypesTable() {
+            const tbody = document.getElementById("tangyuanTypesTableBody");
+            if (!tbody) return;
+            const entries = Object.entries(tangyuanTypesData || {});
+            if (!entries.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-400 py-5">尚無湯圓種類，可點擊上方「匯入預設湯圓組」或自行新增</td></tr>';
+                return;
+            }
+            tbody.innerHTML = entries.map(([id, t]) => {
+                const disp = t.image ? `<img src="${t.image}" class="thumb inline-block" alt="">` : `<div class="thumb bg-amber-50 inline-flex items-center justify-center text-xl">🍡</div>`;
+                const pName = t.prizeId && prizesData?.[t.prizeId]?.name ? prizesData[t.prizeId].name : (t.isDefaultConsolation ? "銘謝惠顧" : "銘謝惠顧（未綁定獎品）");
+                const badge = t.isDefaultConsolation ? '<span class="badge badge-amber">普通湯圓</span>' : '<span class="badge badge-purple">特色湯圓</span>';
+                return `<tr>
+                    <td>${disp}</td>
+                    <td><div class="font-bold">${t.name || id}</div><div class="text-xs text-gray-400">${id}</div></td>
+                    <td>${t.weight ?? 0}</td>
+                    <td class="font-bold text-rose-600">${pName}</td>
+                    <td>${badge}</td>
+                    <td class="space-x-1 whitespace-nowrap">
+                        <button onclick="editTangyuanType('${id}')" class="btn btn-secondary text-xs">編輯</button>
+                        <button onclick="deleteTangyuanType('${id}')" class="btn btn-danger text-xs">刪除</button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
 
         // ---------- 7. 點數錢包與兌換商店 ----------
         function renderWalletTable() {
